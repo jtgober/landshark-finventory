@@ -13,7 +13,8 @@ export interface CardRow {
   initials: string;
 }
 
-const RANK_COLORS = ["#d97706", "#6b7280", "#b45309", "#ea580c", "#ea580c"];
+// Gold, silver and bronze for the podium (as on trophies); club blue below it.
+const RANK_COLORS = ["#d97706", "#6b7280", "#b45309", "#1E47A3", "#1E47A3"];
 
 /**
  * A name safe to draw on the card. The renderer fetches emoji and other scripts from the internet
@@ -55,7 +56,7 @@ export function Top5Card({
         height: CARD_HEIGHT,
         display: "flex",
         flexDirection: "column",
-        backgroundColor: "#fff7ed",
+        backgroundColor: "#EEF2FB",
         fontFamily: CARD_FONT,
         fontWeight: 700,
       }}
@@ -64,7 +65,7 @@ export function Top5Card({
         style={{
           display: "flex",
           alignItems: "center",
-          backgroundColor: "#ea580c",
+          backgroundColor: "#183A88",
           padding: "40px 48px",
           height: 270,
         }}
@@ -87,9 +88,9 @@ export function Top5Card({
           </div>
         ) : null}
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", fontSize: 30, color: "#ffedd5", letterSpacing: 3 }}>LOUISVILLE LANDSHARKS</div>
+          <div style={{ display: "flex", fontSize: 30, color: "#DCE4F6", letterSpacing: 3 }}>LOUISVILLE LANDSHARKS</div>
           <div style={{ display: "flex", fontSize: 76, color: "#ffffff", marginTop: 6 }}>{title}</div>
-          <div style={{ display: "flex", fontSize: 40, color: "#ffedd5", marginTop: 6 }}>{subtitle}</div>
+          <div style={{ display: "flex", fontSize: 40, color: "#DCE4F6", marginTop: 6 }}>{subtitle}</div>
         </div>
       </div>
 
@@ -105,7 +106,7 @@ export function Top5Card({
               padding: "0 36px",
               borderRadius: 30,
               backgroundColor: i === 0 ? "#fffbeb" : "#ffffff",
-              border: i === 0 ? "4px solid #f59e0b" : "2px solid #fed7aa",
+              border: i === 0 ? "4px solid #f59e0b" : "2px solid #B8C8EC",
             }}
           >
             <div
@@ -116,7 +117,7 @@ export function Top5Card({
                 width: 84,
                 height: 84,
                 borderRadius: 42,
-                backgroundColor: RANK_COLORS[i] ?? "#ea580c",
+                backgroundColor: RANK_COLORS[i] ?? "#183A88",
                 color: "#ffffff",
                 fontSize: 46,
                 marginRight: 28,
@@ -141,8 +142,8 @@ export function Top5Card({
                   width: 116,
                   height: 116,
                   borderRadius: 58,
-                  backgroundColor: "#ffedd5",
-                  color: "#c2410c",
+                  backgroundColor: "#DCE4F6",
+                  color: "#183A88",
                   fontSize: 46,
                   marginRight: 28,
                 }}
@@ -163,7 +164,7 @@ export function Top5Card({
             >
               {row.name}
             </div>
-            <div style={{ display: "flex", fontSize: 58, color: "#c2410c", marginLeft: 16 }}>{row.value}</div>
+            <div style={{ display: "flex", fontSize: 58, color: "#183A88", marginLeft: 16 }}>{row.value}</div>
           </div>
         ))}
       </div>
@@ -176,7 +177,7 @@ export function Top5Card({
           padding: "0 48px",
           height: 84,
           fontSize: 30,
-          color: "#9a3412",
+          color: "#122C68",
         }}
       >
         <div style={{ display: "flex" }}>Multisport Club</div>
@@ -219,7 +220,7 @@ export function CombinedCard({
         height: CARD_HEIGHT,
         display: "flex",
         flexDirection: "column",
-        backgroundColor: "#fff7ed",
+        backgroundColor: "#EEF2FB",
         fontFamily: CARD_FONT,
         fontWeight: 700,
       }}
@@ -228,7 +229,7 @@ export function CombinedCard({
         style={{
           display: "flex",
           alignItems: "center",
-          backgroundColor: "#ea580c",
+          backgroundColor: "#183A88",
           padding: "0 40px",
           height: 176,
           flexShrink: 0,
@@ -252,9 +253,9 @@ export function CombinedCard({
           </div>
         ) : null}
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", fontSize: 24, color: "#ffedd5", letterSpacing: 3 }}>LOUISVILLE LANDSHARKS</div>
+          <div style={{ display: "flex", fontSize: 24, color: "#DCE4F6", letterSpacing: 3 }}>LOUISVILLE LANDSHARKS</div>
           <div style={{ display: "flex", fontSize: 56, color: "#ffffff" }}>{title}</div>
-          <div style={{ display: "flex", fontSize: 30, color: "#ffedd5" }}>{subtitle}</div>
+          <div style={{ display: "flex", fontSize: 30, color: "#DCE4F6" }}>{subtitle}</div>
         </div>
       </div>
 
@@ -268,11 +269,11 @@ export function CombinedCard({
                   width: 9,
                   height: 30,
                   borderRadius: 5,
-                  backgroundColor: "#ea580c",
+                  backgroundColor: "#183A88",
                   marginRight: 12,
                 }}
               />
-              <div style={{ display: "flex", fontSize: 30, letterSpacing: 2, color: "#9a3412" }}>{section.label}</div>
+              <div style={{ display: "flex", fontSize: 30, letterSpacing: 2, color: "#122C68" }}>{section.label}</div>
             </div>
             {section.rows.length === 0 ? (
               <div
@@ -283,7 +284,7 @@ export function CombinedCard({
                   padding: "0 18px",
                   borderRadius: 16,
                   backgroundColor: "#ffffff",
-                  border: "2px solid #fed7aa",
+                  border: "2px solid #B8C8EC",
                   fontSize: 26,
                   color: "#9ca3af",
                 }}
@@ -302,7 +303,7 @@ export function CombinedCard({
                     padding: "0 18px",
                     borderRadius: 16,
                     backgroundColor: i === 0 ? "#fffbeb" : "#ffffff",
-                    border: i === 0 ? "3px solid #f59e0b" : "2px solid #fed7aa",
+                    border: i === 0 ? "3px solid #f59e0b" : "2px solid #B8C8EC",
                   }}
                 >
                   <div
@@ -313,7 +314,7 @@ export function CombinedCard({
                       width: 36,
                       height: 36,
                       borderRadius: 18,
-                      backgroundColor: RANK_COLORS[i] ?? "#ea580c",
+                      backgroundColor: RANK_COLORS[i] ?? "#183A88",
                       color: "#ffffff",
                       fontSize: 22,
                       marginRight: 14,
@@ -329,8 +330,8 @@ export function CombinedCard({
                       width: 40,
                       height: 40,
                       borderRadius: 20,
-                      backgroundColor: "#ffedd5",
-                      color: "#c2410c",
+                      backgroundColor: "#DCE4F6",
+                      color: "#183A88",
                       fontSize: 18,
                       marginRight: 14,
                     }}
@@ -350,7 +351,7 @@ export function CombinedCard({
                   >
                     {row.name}
                   </div>
-                  <div style={{ display: "flex", fontSize: 30, color: "#c2410c", marginLeft: 12 }}>{row.value}</div>
+                  <div style={{ display: "flex", fontSize: 30, color: "#183A88", marginLeft: 12 }}>{row.value}</div>
                 </div>
               ))
             )}
@@ -367,7 +368,7 @@ export function CombinedCard({
           height: 52,
           flexShrink: 0,
           fontSize: 24,
-          color: "#9a3412",
+          color: "#122C68",
         }}
       >
         <div style={{ display: "flex" }}>Multisport Club</div>
