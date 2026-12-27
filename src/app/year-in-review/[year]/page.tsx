@@ -143,7 +143,7 @@ export default async function YearInReviewPage({
                 <p className="text-xs text-gray-500">{s.kudosGiven} given</p>
               </div>
               <div className="rounded-lg border bg-white p-4">
-                <p className="text-xs text-gray-500">Races entered</p>
+                <p className="text-xs text-gray-500">Races signed up for</p>
                 <p className="text-xl font-bold font-display tabular-nums">{s.racesEntered}</p>
               </div>
             </section>

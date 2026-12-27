@@ -32,14 +32,17 @@ export default function KudosButton({
 
   return (
     <button
+      type="button"
       onClick={toggle}
       disabled={isPending}
+      aria-pressed={given}
+      aria-label={`${given ? "Kudos given" : "Give kudos"}, ${count} so far`}
       className={`flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full border px-3 py-2 text-sm transition-colors ${
         given ? "border-shark-600 bg-shark-50 font-medium text-shark-800" : "border-gray-300 text-gray-600 hover:border-shark-600"
       } disabled:opacity-50`}
     >
-      <span>👏</span>
-      <span>{count}</span>
+      <span aria-hidden="true">👏</span>
+      <span aria-hidden="true">{count}</span>
     </button>
   );
 }

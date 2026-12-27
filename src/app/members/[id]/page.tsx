@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { notFound, redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { formatDistance, formatDuration, formatElevation, formatMemberSince, stravaAthleteUrl } from "@/lib/format";
+import { activitySummary, formatDistance, formatDuration, formatElevation, formatMemberSince, stravaAthleteUrl } from "@/lib/format";
 import { categorizeSport, type SportCategory } from "@/lib/sport";
 import KudosButton from "@/components/KudosButton";
 import BadgeShelf from "@/components/BadgeShelf";
@@ -13,6 +13,7 @@ import { computeAthleteStats } from "@/lib/athleteStats";
 import { metersToMiles } from "@/lib/units";
 import { yearlyMeters } from "@/lib/yearlyBadges";
 import NavBar from "@/components/NavBar";
+import Avatar from "@/components/Avatar";
 
 const SPORT_BAR_LABELS: Record<SportCategory, string> = {
   run: "Run",
@@ -91,14 +92,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
         </Link>
 
         <div className="mb-6 flex items-center gap-4 rounded-lg border bg-white p-4 sm:p-6">
-          {member.profileImageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={member.profileImageUrl}
-              alt=""
-              className="h-16 w-16 shrink-0 rounded-full object-cover sm:h-20 sm:w-20"
-            />
-          )}
+          <Avatar name={memberName} image={member.profileImageUrl} className="h-16 w-16 text-xl sm:h-20 sm:w-20 sm:text-2xl" />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-xl font-bold sm:text-2xl">{memberName}</h1>
             {member.city && <p className="text-sm text-gray-500">{member.city}</p>}
@@ -212,8 +206,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
                 <Link href={`/activities/${activity.id}`} className="min-w-0 flex-1">
                   <p className="line-clamp-2 font-medium hover:underline">{activity.name}</p>
                   <p className="text-sm text-gray-500">
-                    {activity.sportType} · {formatDistance(activity.distanceMeters)} ·{" "}
-                    {formatDuration(activity.movingTimeSeconds)}
+                    {activitySummary(activity.sportType, activity.distanceMeters, activity.movingTimeSeconds)}
                   </p>
                 </Link>
                 <div className="shrink-0">

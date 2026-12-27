@@ -11,7 +11,7 @@ import {
   formatPacePerMile,
   formatSpeedMph,
 } from "@/lib/format";
-import { categorizeSport } from "@/lib/sport";
+import { categorizeSport, sportTypeLabel } from "@/lib/sport";
 import KudosButton from "@/components/KudosButton";
 import NavBar from "@/components/NavBar";
 
@@ -76,7 +76,7 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
 
         <div className="mb-6 rounded-lg border bg-white p-4 sm:p-6">
           <h1 className="mb-1 text-xl font-bold sm:text-2xl">{activity.name}</h1>
-          <p className="mb-4 text-sm text-gray-500">{activity.sportType}</p>
+          <p className="mb-4 text-sm text-gray-500">{sportTypeLabel(activity.sportType)}</p>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>

@@ -21,8 +21,9 @@ Strava has dozens of subtypes (TrailRun, VirtualRide, GravelRide, OpenWaterSwim)
 
 - `"run"` if it contains run; `"ride"` if ride, bike or cycl; `"swim"` if swim; else `"other"`
 - `SPORT_TABS` for the dashboard tabs
+- `sportTypeLabel` turns the raw type into words for display ("VirtualRide" to "Virtual ride"); display only, never used for grouping
 
-Citations: `src/lib/sport.ts:15`
+Citations: `src/lib/sport.ts:15`, `src/lib/sport.ts:32`
 
 ## Connected to
 

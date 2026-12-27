@@ -19,3 +19,18 @@ export function categorizeSport(sportType: string): SportCategory {
   if (type.includes("swim")) return "swim";
   return "other";
 }
+
+const SPORT_LABELS: Record<string, string> = {
+  EBikeRide: "E-bike ride",
+  EMountainBikeRide: "E-mountain bike ride",
+  HighIntensityIntervalTraining: "HIIT",
+  StandUpPaddling: "Stand-up paddling",
+  Crossfit: "CrossFit",
+};
+
+/** Strava's sport_type in plain words: "VirtualRide" -> "Virtual ride", "WeightTraining" -> "Weight training". */
+export function sportTypeLabel(sportType: string): string {
+  if (SPORT_LABELS[sportType]) return SPORT_LABELS[sportType];
+  const words = sportType.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ");
+  return words.map((w, i) => (i === 0 ? w : w.toLowerCase())).join(" ");
+}

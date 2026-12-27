@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { formatDistance, formatDuration, formatElevation, formatHours } from "@/lib/format";
+import { activitySummary, formatCount, formatDistance, formatDuration, formatElevation, formatHours } from "@/lib/format";
 import { categorizeSport, SPORT_TABS } from "@/lib/sport";
 import { isValidRange, parseOffset, periodLabel, PRIMARY_RANGES, rangeWindow, supportsOffset } from "@/lib/dateRange";
 import { buildLeaderboard, type GroupRow } from "@/lib/leaderboard";
@@ -20,6 +20,7 @@ import {
 import KudosButton from "@/components/KudosButton";
 import ShareTop5 from "@/components/ShareTop5";
 import NavBar from "@/components/NavBar";
+import Avatar from "@/components/Avatar";
 
 const RECENT_PAGE_SIZE = 10;
 
@@ -217,33 +218,33 @@ export default async function DashboardPage({
         {new Date().getMonth() === 11 && (
           <Link
             href={`/year-in-review/${currentYear}`}
-            className="mb-4 block rounded-lg border border-shark-700 bg-shark-700 hover:bg-shark-800 p-4 text-center font-medium text-white"
+            className="mb-4 block rounded-lg border border-shark-700 bg-shark-700 p-4 text-center font-medium text-white hover:bg-shark-800"
           >
             Your {currentYear} year in review is ready &rarr;
           </Link>
         )}
 
-        <Link
-          href="/team"
-          className="mb-4 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-shark-200 bg-white px-4 py-2 text-sm font-medium text-shark-800"
-        >
-          <span>Team Landshark trophies: see how the club is doing this year</span>
-          <span aria-hidden="true">&rarr;</span>
-        </Link>
-
         <section className="mb-6 rounded-lg border border-shark-200 bg-shark-50 p-3 sm:mb-8 sm:p-6">
-          <p className="mb-3 text-sm font-medium text-shark-800">Team Landshark — {label}</p>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="text-sm font-medium text-shark-800">Team Landshark — {label}</p>
+            <Link
+              href="/team"
+              className="-my-2 flex min-h-11 shrink-0 items-center text-sm font-semibold text-shark-700 underline-offset-2 hover:underline"
+            >
+              Team trophies
+            </Link>
+          </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
             <div className="col-span-2 sm:col-span-1">
               <p className="text-2xl font-bold font-display tabular-nums text-shark-900">{formatDistance(teamDistanceMeters)}</p>
               <p className="text-xs text-shark-700">total distance</p>
             </div>
             <div>
-              <p className="text-2xl font-bold font-display tabular-nums text-shark-900">{teamActivityCount}</p>
+              <p className="text-2xl font-bold font-display tabular-nums text-shark-900">{formatCount(teamActivityCount)}</p>
               <p className="text-xs text-shark-700">activities</p>
             </div>
             <div>
-              <p className="text-2xl font-bold font-display tabular-nums text-shark-900">{teamParticipantCount}</p>
+              <p className="text-2xl font-bold font-display tabular-nums text-shark-900">{formatCount(teamParticipantCount)}</p>
               <p className="text-xs text-shark-700">members active</p>
             </div>
             <div>
@@ -331,10 +332,7 @@ export default async function DashboardPage({
             {leaderboard.map((entry, i) => (
               <li key={entry.userId} className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
                 <span className="w-6 shrink-0 text-center font-display text-lg font-bold tabular-nums text-shark-700 sm:w-7">{i + 1}</span>
-                {entry.image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={entry.image} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
-                )}
+                <Avatar name={entry.name} image={entry.image} className="h-8 w-8 text-xs" />
                 <div className="min-w-0 flex-1">
                   <Link href={`/members/${entry.userId}`} className="block truncate font-medium hover:underline">
                     {entry.name}
@@ -347,7 +345,7 @@ export default async function DashboardPage({
                     </p>
                   )}
                 </div>
-                <span className="hidden shrink-0 text-sm text-gray-500 sm:inline">{entry.count} activities</span>
+                <span className="hidden shrink-0 text-sm text-gray-500 sm:inline">{formatCount(entry.count)} activities</span>
                 <span className="w-24 shrink-0 whitespace-nowrap text-right font-display text-base font-semibold tabular-nums sm:text-lg">
                   {rankByElevation ? formatElevation(entry.elevationMeters) : formatDistance(entry.distanceMeters)}
                 </span>
@@ -362,7 +360,7 @@ export default async function DashboardPage({
             {totalActivities > 0 && (
               <span className="text-sm text-gray-500">
                 {(page - 1) * RECENT_PAGE_SIZE + 1}–{(page - 1) * RECENT_PAGE_SIZE + recentActivities.length} of{" "}
-                {totalActivities}
+                {formatCount(totalActivities)}
               </span>
             )}
           </div>
@@ -382,8 +380,7 @@ export default async function DashboardPage({
                     {activity.user.firstName} {activity.user.lastName} — {activity.name}
                   </p>
                   <p className="text-sm text-gray-500">
-                    {activity.sportType} · {formatDistance(activity.distanceMeters)} ·{" "}
-                    {formatDuration(activity.movingTimeSeconds)}
+                    {activitySummary(activity.sportType, activity.distanceMeters, activity.movingTimeSeconds)}
                   </p>
                 </Link>
                 <div className="shrink-0">
@@ -411,7 +408,7 @@ export default async function DashboardPage({
                 </span>
               )}
               <span className="text-gray-500">
-                Page {page} of {lastPage}
+                Page {formatCount(page)} of {formatCount(lastPage)}
               </span>
               {page < lastPage ? (
                 <Link

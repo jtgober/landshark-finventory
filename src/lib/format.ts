@@ -1,6 +1,15 @@
+import { sportTypeLabel } from "./sport";
+
+/** Miles with a thousands separator: one decimal under 1,000 mi ("24.8 mi", "726.0 mi"), whole miles above ("15,262 mi"). */
 export function formatDistance(meters: number): string {
-  const miles = meters / 1609.34;
-  return `${miles.toFixed(1)} mi`;
+  const miles = Math.max(0, meters) / 1609.34;
+  if (miles < 999.95) return `${miles.toFixed(1)} mi`;
+  return `${Math.round(miles).toLocaleString("en-US")} mi`;
+}
+
+/** A plain count with a thousands separator: "1,372". */
+export function formatCount(n: number): string {
+  return n.toLocaleString("en-US");
 }
 
 export function formatDuration(seconds: number): string {
@@ -61,4 +70,12 @@ export function formatMemberSince(joined: Date): string {
 /** The member's public profile on Strava. */
 export function stravaAthleteUrl(stravaAthleteId: bigint | number | string): string {
   return `https://www.strava.com/athletes/${stravaAthleteId}`;
+}
+
+/** One line under an activity: "Virtual ride · 21.0 mi · 1h 34m", leaving out distance when there is none (weights, yoga). */
+export function activitySummary(sportType: string, distanceMeters: number, movingTimeSeconds: number): string {
+  const parts = [sportTypeLabel(sportType)];
+  if (distanceMeters >= 16) parts.push(formatDistance(distanceMeters));
+  parts.push(formatDuration(movingTimeSeconds));
+  return parts.join(" · ");
 }

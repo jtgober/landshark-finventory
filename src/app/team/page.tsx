@@ -22,9 +22,9 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   if (!session?.user) redirect("/");
 
   const currentYear = new Date().getFullYear();
-  const lastYear = Math.max(currentYear, TEAM_TROPHIES_START_YEAR);
+  // Newest first, and never a year that hasn't started yet.
   const years: number[] = [];
-  for (let y = lastYear; y >= FIRST_PREVIEW_YEAR; y--) years.push(y);
+  for (let y = currentYear; y >= FIRST_PREVIEW_YEAR; y--) years.push(y);
 
   const requested = Number((await searchParams).year);
   const year = years.includes(requested) ? requested : currentYear;
@@ -56,24 +56,26 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
           team earns, in bronze, silver or gold. They upgrade as the year goes and are never taken away.
         </p>
 
-        <div className="mb-4 flex flex-wrap gap-2 text-sm">
-          {years.map((y) => (
-            <Link
-              key={y}
-              href={`/team?year=${y}`}
-              className={`rounded-full border px-3 py-1 ${
-                y === year ? "border-shark-700 bg-shark-700 text-white" : "border-gray-300 text-gray-600"
-              }`}
-            >
-              {y}
-            </Link>
-          ))}
-        </div>
+        {years.length > 1 && (
+          <div className="mb-4 flex flex-wrap gap-2 text-sm">
+            {years.map((y) => (
+              <Link
+                key={y}
+                href={`/team?year=${y}`}
+                className={`rounded-full border px-3 py-1 ${
+                  y === year ? "border-shark-700 bg-shark-700 text-white" : "border-gray-300 text-gray-600"
+                }`}
+              >
+                {y}
+              </Link>
+            ))}
+          </div>
+        )}
 
         {!awardYear ? (
-          <p className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
-            Preview only. Team trophies are awarded for {TEAM_TROPHIES_START_YEAR} and later; this shows how
-            {` ${year} `}would have scored so far.
+          <p className="mb-4 rounded-lg border border-dashed border-gray-300 bg-white p-3 text-sm text-gray-700">
+            <span className="font-semibold">Preview.</span> Team trophies are awarded from {TEAM_TROPHIES_START_YEAR}.
+            This shows how {year} would have scored; nobody receives these.
           </p>
         ) : (
           <p className="mb-4 rounded-lg border border-shark-200 bg-shark-50 p-3 text-sm text-shark-900">
@@ -94,12 +96,19 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
             const tier = tierRank(stored?.tier ?? null) > tierRank(p.tier) ? stored!.tier : p.tier;
             const nextTarget = tier ? (tier === "GOLD" ? null : p.def.thresholds[tierRank(tier)]) : p.def.thresholds[0];
             return (
-              <li key={p.def.key} className="flex gap-4 rounded-lg border bg-white p-4">
-                <TeamTrophyCup tier={tier} year={year} size={84} />
+              <li
+                key={p.def.key}
+                className={`flex gap-4 rounded-lg border bg-white p-4 ${awardYear ? "" : "border-dashed"}`}
+              >
+                <div className={awardYear ? "" : "opacity-60 grayscale-[40%]"}>
+                  <TeamTrophyCup tier={tier} year={year} size={84} />
+                </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                     <h2 className={`font-semibold ${tier ? "text-gray-900" : "text-gray-500"}`}>{p.def.name}</h2>
-                    <span className="text-xs text-gray-500">{tier ? TIER_LABEL[tier] : "Locked"}</span>
+                    <span className="text-xs text-gray-500">
+                      {tier ? (awardYear ? TIER_LABEL[tier] : `Would be ${TIER_LABEL[tier].toLowerCase()}`) : "Locked"}
+                    </span>
                   </div>
                   <p className="mt-0.5 text-sm text-gray-600">{p.def.blurb}</p>
                   {p.value === null ? (

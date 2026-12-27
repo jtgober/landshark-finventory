@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import Avatar from "@/components/Avatar";
 
 export interface RosterMember {
   id: string;
@@ -37,10 +38,7 @@ export default function MemberSearch({ members }: { members: RosterMember[] }) {
         {filtered.map((m) => (
           <li key={m.id}>
             <Link href={`/members/${m.id}`} className="flex items-center gap-3 p-3 hover:bg-gray-50 sm:p-4">
-              {m.image && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={m.image} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-              )}
+              <Avatar name={m.name} image={m.image} className="h-10 w-10 text-sm" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{m.name}</p>
                 {m.city && <p className="truncate text-sm text-gray-500">{m.city}</p>}

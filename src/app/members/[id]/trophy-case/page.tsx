@@ -5,7 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import NavBar from "@/components/NavBar";
 import { AchievementBadge, TeamTrophyCup, YearlyMedal } from "@/components/BadgeArt";
-import { ACHIEVEMENTS, ACHIEVEMENT_FAMILIES } from "@/lib/achievements";
+import { ACHIEVEMENTS, ACHIEVEMENT_FAMILIES, ACHIEVEMENTS_BY_KEY, nextUpAchievements } from "@/lib/achievements";
 import { computeAthleteStats } from "@/lib/athleteStats";
 import { metersToMiles } from "@/lib/units";
 import { formatProgress } from "@/lib/badgeProgress";
@@ -59,6 +59,12 @@ export default async function MemberBadgesPage({ params }: { params: Promise<{ i
   const stats = computeAthleteStats(activities, { raceSignups, memberSince: member.createdAt });
   const earnedAt = new Map(earned.map((e) => [e.key, e.awardedAt]));
   const earnedCount = ACHIEVEMENTS.filter((a) => earnedAt.has(a.key)).length;
+  const earnedNewestFirst = earned
+    .filter((e) => ACHIEVEMENTS_BY_KEY.has(e.key))
+    .sort((a, b) => b.awardedAt.getTime() - a.awardedAt.getTime());
+  const closest = nextUpAchievements(stats, new Set(earnedAt.keys()))
+    .sort((a, b) => b.progress - a.progress)
+    .slice(0, 4);
 
   const name = `${member.firstName ?? ""} ${member.lastName ?? ""}`.trim() || "Club Member";
   const isSelf = id === session.user.id;
@@ -84,61 +90,125 @@ export default async function MemberBadgesPage({ params }: { params: Promise<{ i
           the site.
         </p>
 
-        {GROUPS.map((group) => (
-          <div key={group} className="mt-6 first:mt-0">
-            <h2 className="mb-2 text-lg font-bold">{group}</h2>
-            <div className="space-y-4">
-              {ACHIEVEMENT_FAMILIES.filter((f) => f.group === group).map((family) => {
-                const defs = ACHIEVEMENTS.filter((a) => a.family === family.key).sort((a, b) => a.level - b.level);
-                const next = defs.find((d) => !earnedAt.has(d.key) && stats[d.metric] < d.threshold);
-                const familyEarned = defs.filter((d) => earnedAt.has(d.key)).length;
+        <section className="rounded-lg border bg-white p-4">
+          <h2 className="mb-3 text-lg font-bold">Earned</h2>
+          {earnedNewestFirst.length === 0 ? (
+            <p className="text-sm text-gray-500">
+              No trophies yet. They're awarded automatically as activities sync from Strava.
+            </p>
+          ) : (
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-2 gap-y-3">
+              {earnedNewestFirst.map((e) => {
+                const def = ACHIEVEMENTS_BY_KEY.get(e.key)!;
                 return (
-                  <section key={family.key} className="rounded-lg border bg-white p-4">
-                    <div className="mb-3 flex items-baseline justify-between gap-2">
-                      <h2 className="font-semibold">{family.title}</h2>
-                      <span className="text-xs text-gray-500">
-                        {familyEarned} / {defs.length}
-                      </span>
-                    </div>
-                    <ul className="flex flex-wrap gap-x-4 gap-y-3">
-                      {defs.map((def) => {
-                        const at = earnedAt.get(def.key);
-                        return (
-                          <li key={def.key} className="flex w-[84px] flex-col items-center text-center">
-                            <AchievementBadge def={def} earned={!!at} size={76} />
-                            <p className={`mt-1 text-xs font-medium ${at ? "text-gray-900" : "text-gray-400"}`}>
-                              {def.name}
-                            </p>
-                            <p className="text-[11px] text-gray-500">{at ? fmtDate(at) : "Locked"}</p>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {next && !family.collection && family.key !== "every-discipline" && (
-                      <div className="mt-3 border-t pt-3">
-                        <div className="mb-1 flex justify-between gap-2 text-xs text-gray-600">
-                          <span>Next: {next.name}</span>
-                          <span className="shrink-0">{formatProgress(stats[next.metric], next.threshold)}</span>
-                        </div>
-                        <div className="h-2 rounded-full bg-gray-100">
-                          <div
-                            className="h-2 rounded-full bg-shark-600"
-                            style={{ width: `${Math.round(Math.min(1, stats[next.metric] / next.threshold) * 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                    )}
-                    {next && family.key === "every-discipline" && (
-                      <p className="mt-3 border-t pt-3 text-xs text-gray-600">
-                        Run, ride and swim all in the same Monday to Sunday week.
-                      </p>
-                    )}
-                  </section>
+                  <li key={e.key} className="flex flex-col items-center text-center">
+                    <AchievementBadge def={def} earned size={56} />
+                    <p className="mt-1 text-xs font-medium text-gray-900">{def.name}</p>
+                    <p className="text-[11px] text-gray-500">{fmtDate(e.awardedAt)}</p>
+                  </li>
                 );
               })}
-            </div>
-          </div>
-        ))}
+            </ul>
+          )}
+        </section>
+
+        {closest.length > 0 && (
+          <section className="mt-4 rounded-lg border bg-white p-4">
+            <h2 className="mb-3 text-lg font-bold">Closest to earning</h2>
+            <ul className="space-y-3">
+              {closest.map(({ def, current, progress }) => (
+                <li key={def.key}>
+                  <div className="mb-1 flex justify-between gap-2 text-sm">
+                    <span>{def.name}</span>
+                    <span className="shrink-0 tabular-nums text-gray-500">
+                      {formatProgress(current, def.threshold)}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-gray-100">
+                    <div
+                      className="h-2 rounded-full bg-shark-600"
+                      style={{ width: `${Math.round(progress * 100)}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <h2 className="mb-1 mt-8 text-xl font-bold">Every trophy</h2>
+        <p className="mb-3 text-sm text-gray-500">Open a group to see each ladder and what's left to earn.</p>
+        {GROUPS.map((group) => {
+          const groupDefs = ACHIEVEMENTS.filter(
+            (a) => ACHIEVEMENT_FAMILIES.find((f) => f.key === a.family)?.group === group,
+          );
+          const groupEarned = groupDefs.filter((a) => earnedAt.has(a.key)).length;
+          return (
+            <details key={group} className="group mt-2 rounded-lg border bg-white">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                <span className="font-display text-lg font-bold">{group}</span>
+                <span className="flex items-center gap-2 text-sm text-gray-500">
+                  {groupEarned} of {groupDefs.length} earned
+                  <span aria-hidden="true" className="transition-transform group-open:rotate-90">
+                    &rsaquo;
+                  </span>
+                </span>
+              </summary>
+              <div className="space-y-4 border-t p-4">
+                {ACHIEVEMENT_FAMILIES.filter((f) => f.group === group).map((family) => {
+                  const defs = ACHIEVEMENTS.filter((a) => a.family === family.key).sort((a, b) => a.level - b.level);
+                  const next = defs.find((d) => !earnedAt.has(d.key) && stats[d.metric] < d.threshold);
+                  const familyEarned = defs.filter((d) => earnedAt.has(d.key)).length;
+                  return (
+                    <section key={family.key} className="rounded-lg border bg-white p-4">
+                      <div className="mb-3 flex items-baseline justify-between gap-2">
+                        <h3 className="font-semibold">{family.title}</h3>
+                        <span className="text-xs text-gray-500">
+                          {familyEarned} / {defs.length}
+                        </span>
+                      </div>
+                      <ul className="flex flex-wrap gap-x-4 gap-y-3">
+                        {defs.map((def) => {
+                          const at = earnedAt.get(def.key);
+                          return (
+                            <li key={def.key} className="flex w-[84px] flex-col items-center text-center">
+                              <AchievementBadge def={def} earned={!!at} size={76} />
+                              <p className={`mt-1 text-xs font-medium ${at ? "text-gray-900" : "text-gray-400"}`}>
+                                {def.name}
+                              </p>
+                              <p className="text-[11px] text-gray-500">{at ? fmtDate(at) : "Locked"}</p>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      {next && !family.collection && family.key !== "every-discipline" && (
+                        <div className="mt-3 border-t pt-3">
+                          <div className="mb-1 flex justify-between gap-2 text-xs text-gray-600">
+                            <span>Next: {next.name}</span>
+                            <span className="shrink-0">{formatProgress(stats[next.metric], next.threshold)}</span>
+                          </div>
+                          <div className="h-2 rounded-full bg-gray-100">
+                            <div
+                              className="h-2 rounded-full bg-shark-600"
+                              style={{
+                                width: `${Math.round(Math.min(1, stats[next.metric] / next.threshold) * 100)}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                      {next && family.key === "every-discipline" && (
+                        <p className="mt-3 border-t pt-3 text-xs text-gray-600">
+                          Run, ride and swim all in the same Monday to Sunday week.
+                        </p>
+                      )}
+                    </section>
+                  );
+                })}
+              </div>
+            </details>
+          );
+        })}
 
         <h2 className="mb-1 mt-8 text-xl font-bold">Yearly trophies</h2>
         <p className="mb-4 text-sm text-gray-500">
