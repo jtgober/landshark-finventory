@@ -1,0 +1,195 @@
+// Snapshot of prisma/schema.prisma as of migration 0_init (production as it was before migrations were committed).
+// scripts/migrate-on-deploy.mjs compares a database with this to decide whether it can be baselined. Never edit.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String     @id @default(cuid())
+  stravaAthleteId BigInt     @unique
+  firstName       String?
+  lastName        String?
+  profileImageUrl String?
+  city            String?
+
+  // Strava OAuth tokens for this athlete, used to refresh and to fetch
+  // activity detail when a webhook event comes in for them.
+  accessToken    String
+  refreshToken   String
+  tokenExpiresAt DateTime
+  scope          String
+
+  createdAt DateTime @default(now())
+  isAdmin   Boolean  @default(false)
+
+  activities Activity[]
+  kudosGiven Kudos[]    @relation("KudosGiver")
+
+  racesCreated Race[]       @relation("RaceCreatedBy")
+  raceSignups  RaceSignup[]
+
+  achievements  UserAchievement[]
+  yearlyBadges  UserYearlyBadge[]
+  yearSummaries AthleteYearSummary[]
+}
+
+model Activity {
+  id               String @id @default(cuid())
+  stravaActivityId BigInt @unique
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name               String
+  sportType          String
+  distanceMeters     Float
+  movingTimeSeconds  Int
+  elapsedTimeSeconds Int
+  totalElevationGain Float
+  startDate          DateTime
+  startDateLocal     DateTime
+  timezone           String?
+  averageSpeed       Float?
+  maxSpeed           Float?
+  achievementCount   Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  kudos Kudos[]
+
+  @@index([startDate])
+  @@index([userId])
+}
+
+model Race {
+  id       String   @id @default(cuid())
+  name     String
+  date     DateTime
+  location String?
+  raceUrl  String?
+
+  createdByUserId String?
+  createdBy       User?   @relation("RaceCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  signups RaceSignup[]
+
+  @@index([date])
+}
+
+model RaceSignup {
+  id String @id @default(cuid())
+
+  raceId String
+  race   Race   @relation(fields: [raceId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([raceId, userId])
+}
+
+model Kudos {
+  id String @id @default(cuid())
+
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  giverId String
+  giver   User   @relation("KudosGiver", fields: [giverId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([activityId, giverId])
+}
+
+// Lifetime achievements. Definitions live in code (src/lib/achievements.ts);
+// a row just records that a member earned one. Never revoked.
+model UserAchievement {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  key       String
+  awardedAt DateTime @default(now())
+
+  @@unique([userId, key])
+}
+
+enum YearlyBadgeType {
+  RIDE
+  RUN
+  SWIM
+  COMPLETE
+}
+
+enum BadgeTier {
+  BRONZE
+  SILVER
+  GOLD
+}
+
+// One row per member, per calendar year, per badge. `tier` is the highest level
+// reached; the *At columns record when each level was first earned.
+model UserYearlyBadge {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  year  Int
+  badge YearlyBadgeType
+  tier  BadgeTier
+
+  bronzeAt DateTime
+  silverAt DateTime?
+  goldAt   DateTime?
+
+  @@unique([userId, year, badge])
+  @@index([year])
+}
+
+// Frozen end-of-year totals. Activities are hard-deleted when a member deletes
+// them on Strava, so anything computed live can drift after the year ends;
+// finalizing a year copies the numbers here so year-over-year stays stable.
+model AthleteYearSummary {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  year Int
+
+  runMeters             Float
+  rideMeters            Float
+  swimMeters            Float
+  totalMeters           Float
+  activityCount         Int
+  movingSeconds         Int
+  elevationMeters       Float
+  longestActivityMeters Float
+  bestDayStreak         Int
+  bestWeekStreak        Int
+  kudosReceived         Int
+  kudosGiven            Int
+  racesEntered          Int
+  achievementsEarned    Int
+  monthlyMeters         Json
+
+  finalizedAt DateTime @default(now())
+
+  @@unique([userId, year])
+  @@index([year])
+}
+

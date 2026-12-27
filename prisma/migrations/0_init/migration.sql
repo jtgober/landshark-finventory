@@ -127,19 +127,6 @@ CREATE TABLE "AthleteYearSummary" (
     CONSTRAINT "AthleteYearSummary_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
-CREATE TABLE "TeamTrophyAward" (
-    "id" TEXT NOT NULL,
-    "year" INTEGER NOT NULL,
-    "key" TEXT NOT NULL,
-    "tier" "BadgeTier" NOT NULL,
-    "bronzeAt" TIMESTAMP(3) NOT NULL,
-    "silverAt" TIMESTAMP(3),
-    "goldAt" TIMESTAMP(3),
-
-    CONSTRAINT "TeamTrophyAward_pkey" PRIMARY KEY ("id")
-);
-
 -- CreateIndex
 CREATE UNIQUE INDEX "User_stravaAthleteId_key" ON "User"("stravaAthleteId");
 
@@ -175,12 +162,6 @@ CREATE INDEX "AthleteYearSummary_year_idx" ON "AthleteYearSummary"("year");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "AthleteYearSummary_userId_year_key" ON "AthleteYearSummary"("userId", "year");
-
--- CreateIndex
-CREATE INDEX "TeamTrophyAward_year_idx" ON "TeamTrophyAward"("year");
-
--- CreateIndex
-CREATE UNIQUE INDEX "TeamTrophyAward_year_key_key" ON "TeamTrophyAward"("year", "key");
 
 -- AddForeignKey
 ALTER TABLE "Activity" ADD CONSTRAINT "Activity_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

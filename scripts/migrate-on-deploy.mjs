@@ -14,13 +14,14 @@
 // successful record of 0_init. (It does have Prisma's history table from an earlier setup, and the first try
 // left a failed 0_init row in it.) Before deploying, this script looks at the database itself: if the club's
 // tables exist but 0_init isn't recorded as applied, it checks the database matches 0_init exactly and, only
-// if it does, records 0_init as applied (no tables are touched). If the database differs, it stops and
-// prints the difference.
+// if it does, records 0_init as applied (no tables are touched), then applies the later migrations as usual.
+// If the database differs from 0_init, it stops and prints the difference.
 import { spawnSync } from "node:child_process";
-import { readdirSync } from "node:fs";
 import prismaClient from "@prisma/client";
 
 const BASELINE = "0_init";
+// The schema as of 0_init. Later migrations change schema.prisma, so the check compares with this snapshot.
+const BASELINE_SCHEMA = "prisma/baseline/0_init.prisma";
 
 if (process.env.VERCEL_ENV !== "production") {
   console.log(`[migrate] Skipping database migrations (VERCEL_ENV=${process.env.VERCEL_ENV ?? "unset"}).`);
@@ -55,17 +56,6 @@ async function databaseState() {
 
 const { tables, baselined } = await databaseState();
 if (tables && !baselined) {
-  // The check compares production with schema.prisma, which equals 0_init only while 0_init is the only
-  // migration. Once others exist, baselining must have happened already (or be done by hand).
-  const migrations = readdirSync("prisma/migrations", { withFileTypes: true }).filter((d) => d.isDirectory());
-  if (migrations.length !== 1 || migrations[0].name !== BASELINE) {
-    console.error(
-      `[migrate] Production has tables but ${BASELINE} isn't recorded as applied, and automatic baselining only ` +
-        `runs while ${BASELINE} is the only migration. Baseline by hand (see 'Database migrations' in the README).`,
-    );
-    process.exit(1);
-  }
-
   console.log(`[migrate] Production has tables but ${BASELINE} isn't recorded as applied. Checking it matches...`);
   // --exit-code: 0 = identical, 2 = differences (printed as SQL), anything else = error.
   const diff = prisma([
@@ -74,7 +64,7 @@ if (tables && !baselined) {
     "--from-url",
     env.DATABASE_URL,
     "--to-schema-datamodel",
-    "prisma/schema.prisma",
+    BASELINE_SCHEMA,
     "--exit-code",
     "--script",
   ]);

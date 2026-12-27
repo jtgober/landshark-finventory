@@ -200,15 +200,15 @@ script runs `scripts/migrate-on-deploy.mjs`, which runs `prisma migrate deploy` 
   local database, and commit the new folder with the code that uses it. Don't use `prisma db push` on production.
 - **Pooled connections:** if `DATABASE_URL` goes through a connection pooler (Neon's `-pooler` host, Supabase port
   6543), also set `DIRECT_URL` in Vercel to the direct connection; migrations use it.
-- **Baseline:** `0_init` is the schema as it was when migrations started. Production was created before then, so it
-  has those tables but no successful record of `0_init`. Before deploying, the script checks the database itself: if
-  the tables exist and `0_init` isn't recorded as applied, it checks production matches `0_init` exactly and, only if
-  it does, records `0_init` as applied (no table changes) and carries on. If production differs, the deploy stops,
-  prints the difference as SQL, and the site stays on the last version. This automatic step only runs while `0_init` is the only migration. To do it by hand instead,
-  with `DATABASE_URL` set to production:
+- **Baseline:** `0_init` is the schema production had before migrations were committed; `prisma/baseline/0_init.prisma`
+  is a copy of it (never edit it). Before deploying, the script checks the database itself: if the tables exist and
+  `0_init` isn't recorded as applied, it checks production matches that copy exactly and, only if it does, records
+  `0_init` as applied (no table changes), then applies the later migrations. If production differs, the deploy stops,
+  prints the difference as SQL, and the site stays on the last version. To do it by hand instead, with `DATABASE_URL`
+  set to production:
 
   ```bash
-  npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+  npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/baseline/0_init.prisma --exit-code
   npx prisma migrate resolve --applied 0_init
   ```
 

@@ -15,7 +15,7 @@ A "Team Landshark" trophy: definitions `TEAM_TROPHIES` in code, the club's tier 
 
 ## Why this shape
 
-Every member who logged an activity in the year holds every trophy the team earned, so storing per-member rows would be pure duplication; holders are worked out when read. Only the tier is stored, and it never drops. The table may not exist on a deployment that skipped `prisma db push`; `isMissingTable` turns that into "no trophies" instead of a crash.
+Every member who logged an activity in the year holds every trophy the team earned, so storing per-member rows would be pure duplication; holders are worked out when read. Only the tier is stored, and it never drops. The table arrived after the rest of the schema (migration `20261227160000_team_trophy_award`); `isMissingTable` still turns a database without it into "no trophies" instead of a crash.
 
 ## Shape
 
