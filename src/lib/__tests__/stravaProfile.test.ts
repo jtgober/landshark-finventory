@@ -73,3 +73,43 @@ describe("refreshProfileIfStale", () => {
     expect(update).not.toHaveBeenCalled();
   });
 });
+
+describe("refreshProfileNow", () => {
+  const fetchMock = vi.fn();
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+    updateMany.mockReset();
+    update.mockReset();
+    fetchMock.mockReset();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("ignores the daily limit, saves the profile and reports a real photo", async () => {
+    const { refreshProfileNow } = await import("../stravaProfile");
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(athlete), { status: 200 }));
+    const result = await refreshProfileNow("u1", now);
+    expect(updateMany).not.toHaveBeenCalled();
+    expect(update).toHaveBeenCalledWith({
+      where: { id: "u1" },
+      data: { ...profileFields(athlete), profileCheckedAt: now },
+    });
+    expect(result.hasPhoto).toBe(true);
+  });
+
+  it("reports no photo when Strava sends its placeholder", async () => {
+    const { refreshProfileNow } = await import("../stravaProfile");
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ...athlete, profile: "avatar/athlete/large.png" }), { status: 200 }),
+    );
+    expect((await refreshProfileNow("u1", now)).hasPhoto).toBe(false);
+  });
+
+  it("raises Strava's status so the admin sees why", async () => {
+    const { refreshProfileNow, StravaProfileError } = await import("../stravaProfile");
+    fetchMock.mockResolvedValue(new Response("Unauthorized", { status: 401 }));
+    const error = await refreshProfileNow("u1", now).catch((e) => e);
+    expect(error).toBeInstanceOf(StravaProfileError);
+    expect(error.status).toBe(401);
+    expect(update).not.toHaveBeenCalled();
+  });
+});

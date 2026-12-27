@@ -29,8 +29,8 @@ export default async function AdminHomePage() {
           </li>
           <li>
             <Link href="/admin/members" className="block rounded-lg border bg-white p-4 hover:bg-gray-50">
-              <p className="font-medium">Manage admins</p>
-              <p className="text-sm text-gray-500">Promote or demote club members.</p>
+              <p className="font-medium">Manage members</p>
+              <p className="text-sm text-gray-500">Make admins, and refresh photos from Strava.</p>
             </Link>
           </li>
           <li className="rounded-lg border bg-white p-4">

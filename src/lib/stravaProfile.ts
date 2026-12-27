@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { isSafeAvatarUrl } from "./avatarUrl";
 import { getValidAccessToken, STRAVA_API_BASE } from "./strava";
 
 /** How often a member's Strava profile is re-read after an activity syncs. */
@@ -42,11 +43,37 @@ export async function refreshProfileIfStale(userId: string, now = new Date()): P
   });
   if (claimed.count === 0) return false;
 
+  await readAndSaveProfile(userId);
+  return true;
+}
+
+/** Thrown when Strava won't give the member's profile; `status` is Strava's HTTP status. */
+export class StravaProfileError extends Error {
+  constructor(
+    readonly status: number,
+    body: string,
+  ) {
+    super(`Strava profile refresh failed: ${status} ${body}`);
+  }
+}
+
+/** Reads GET /athlete with the member's token and saves the profile fields. */
+async function readAndSaveProfile(userId: string, extra: { profileCheckedAt?: Date } = {}) {
   const accessToken = await getValidAccessToken(userId);
   const res = await fetch(`${STRAVA_API_BASE}/athlete`, { headers: { Authorization: `Bearer ${accessToken}` } });
-  if (!res.ok) throw new Error(`Strava profile refresh failed: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new StravaProfileError(res.status, await res.text());
 
   const athlete = (await res.json()) as StravaAthleteProfile;
-  await prisma.user.update({ where: { id: userId }, data: profileFields(athlete) });
-  return true;
+  const fields = profileFields(athlete);
+  await prisma.user.update({ where: { id: userId }, data: { ...fields, ...extra } });
+  return fields;
+}
+
+/**
+ * Re-reads the member's Strava profile now, ignoring the daily limit: for an admin checking one member. Returns the
+ * saved fields and whether Strava has a real photo for them (members without one get a placeholder path).
+ */
+export async function refreshProfileNow(userId: string, now = new Date()) {
+  const fields = await readAndSaveProfile(userId, { profileCheckedAt: now });
+  return { ...fields, hasPhoto: isSafeAvatarUrl(fields.profileImageUrl) };
 }
