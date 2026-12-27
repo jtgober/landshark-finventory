@@ -7,8 +7,7 @@
 // Everywhere else (Preview deploys, local builds) it does nothing, so a branch preview can never change
 // the production database. Locally, use `npm run prisma:migrate` instead.
 //
-// If DATABASE_URL goes through a connection pooler, set DIRECT_URL to the direct (unpooled) connection:
-// migrations use it when it's present.
+// Migrations need a direct (unpooled) connection; see scripts/migrationUrl.mjs for how it's chosen.
 //
 // Baseline: production was created before migrations were committed, so it has the tables of 0_init but no
 // successful record of 0_init. (It does have Prisma's history table from an earlier setup, and the first try
@@ -18,6 +17,7 @@
 // If the database differs from 0_init, it stops and prints the difference.
 import { spawnSync } from "node:child_process";
 import prismaClient from "@prisma/client";
+import { migrationUrl } from "./migrationUrl.mjs";
 
 const BASELINE = "0_init";
 // The schema as of 0_init. Later migrations change schema.prisma, so the check compares with this snapshot.
@@ -29,7 +29,9 @@ if (process.env.VERCEL_ENV !== "production") {
 }
 
 const env = { ...process.env };
-if (process.env.DIRECT_URL) env.DATABASE_URL = process.env.DIRECT_URL;
+const target = migrationUrl(process.env);
+env.DATABASE_URL = target.url;
+console.log(`[migrate] Connecting with ${target.source}.`);
 
 function prisma(args) {
   const result = spawnSync("npx", ["prisma", ...args], { env, stdio: "inherit" });

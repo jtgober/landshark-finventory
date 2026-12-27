@@ -198,8 +198,10 @@ script runs `scripts/migrate-on-deploy.mjs`, which runs `prisma migrate deploy` 
 
 - **Changing the schema:** edit `prisma/schema.prisma`, run `npx prisma migrate dev --name <what-changed>` against your
   local database, and commit the new folder with the code that uses it. Don't use `prisma db push` on production.
-- **Pooled connections:** if `DATABASE_URL` goes through a connection pooler (Neon's `-pooler` host, Supabase port
-  6543), also set `DIRECT_URL` in Vercel to the direct connection; migrations use it.
+- **Pooled connections:** migrations need a direct connection (a pooler can't hold Prisma's migration lock, error
+  P1002). For a Neon `-pooler` address the script uses the same address without `-pooler` automatically; for any
+  other pooler (Supabase port 6543, for example) set `DIRECT_URL` in Vercel to the direct connection. The site itself
+  keeps using `DATABASE_URL`.
 - **Baseline:** `0_init` is the schema production had before migrations were committed; `prisma/baseline/0_init.prisma`
   is a copy of it (never edit it). Before deploying, the script checks the database itself: if the tables exist and
   `0_init` isn't recorded as applied, it checks production matches that copy exactly and, only if it does, records
