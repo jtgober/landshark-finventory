@@ -38,6 +38,41 @@ function prisma(args) {
   return result.status ?? 1;
 }
 
+// Prisma Migrate's advisory lock key (pg_advisory_lock(72707369)). A migration run through a transaction-mode
+// pooler can take this lock on one server connection and send the unlock down another, leaving the lock held
+// by an idle pooled connection forever; every later run then times out (P1002). Before migrating, an idle
+// holder that has done nothing for a while is disconnected, which releases the lock. A holder that is busy
+// (a migration actually running) is left alone.
+const MIGRATE_LOCK_KEY = 72707369;
+const STALE_AFTER_SECONDS = Number(process.env.MIGRATE_STALE_LOCK_SECONDS ?? 120);
+
+async function releaseStaleMigrationLock() {
+  const db = new prismaClient.PrismaClient({ datasources: { db: { url: env.DATABASE_URL } } });
+  try {
+    const holders = await db.$queryRawUnsafe(
+      `SELECT l.pid, a.state, a.application_name,
+              (a.state = 'idle' AND a.state_change < now() - make_interval(secs => $2)) AS stale,
+              round(extract(epoch FROM now() - a.state_change))::int AS idle_seconds
+         FROM pg_locks l JOIN pg_stat_activity a ON a.pid = l.pid
+        WHERE l.locktype = 'advisory' AND l.granted AND l.classid = 0 AND l.objid = $1 AND l.objsubid = 1
+          AND l.pid <> pg_backend_pid()`,
+      MIGRATE_LOCK_KEY,
+      STALE_AFTER_SECONDS,
+    );
+    for (const h of holders) {
+      const who = `connection ${h.pid} (${h.state}, ${h.idle_seconds}s since last change, app "${h.application_name}")`;
+      if (!h.stale) {
+        console.log(`[migrate] The migration lock is held by busy ${who}; leaving it alone.`);
+        continue;
+      }
+      const [{ ok }] = await db.$queryRawUnsafe(`SELECT pg_terminate_backend($1::int) AS ok`, h.pid);
+      console.log(`[migrate] Released a stale migration lock held by idle ${who}: ${ok ? "disconnected" : "could not disconnect"}.`);
+    }
+  } finally {
+    await db.$disconnect();
+  }
+}
+
 /** Whether the club's tables exist, and whether 0_init is recorded as successfully applied. */
 async function databaseState() {
   const db = new prismaClient.PrismaClient({ datasources: { db: { url: env.DATABASE_URL } } });
@@ -56,6 +91,7 @@ async function databaseState() {
   }
 }
 
+await releaseStaleMigrationLock();
 const { tables, baselined } = await databaseState();
 if (tables && !baselined) {
   console.log(`[migrate] Production has tables but ${BASELINE} isn't recorded as applied. Checking it matches...`);

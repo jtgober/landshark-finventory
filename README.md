@@ -202,6 +202,9 @@ script runs `scripts/migrate-on-deploy.mjs`, which runs `prisma migrate deploy` 
   P1002). For a Neon `-pooler` address the script uses the same address without `-pooler` automatically; for any
   other pooler (Supabase port 6543, for example) set `DIRECT_URL` in Vercel to the direct connection. The site itself
   keeps using `DATABASE_URL`.
+- **Stuck migration lock:** a migration once run through the pooler can leave Prisma's lock held by an idle pooled
+  connection, so every later deploy times out (P1002). Before migrating, the script disconnects a lock holder that has
+  been idle for 2 minutes (`MIGRATE_STALE_LOCK_SECONDS`) and logs what it did; a busy holder is left alone.
 - **Baseline:** `0_init` is the schema production had before migrations were committed; `prisma/baseline/0_init.prisma`
   is a copy of it (never edit it). Before deploying, the script checks the database itself: if the tables exist and
   `0_init` isn't recorded as applied, it checks production matches that copy exactly and, only if it does, records
