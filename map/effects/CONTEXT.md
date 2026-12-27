@@ -6,7 +6,7 @@ A catalog only. The waterfall lives on each card under "If you change this"; if 
 
 | Changing | Open first | Then |
 |---|---|---|
-| a column on any table | that table's card in [data](../objects/data/_index.md) | [activity-sync](../processes/activity-sync.md) if it's `Activity` or `User` |
+| a column on any table | that table's card in [data](../objects/data/_index.md) | [activity-sync](../processes/activity-sync.md) if it's `Activity` or `User`; ship it as a migration (`npx prisma migrate dev`), production applies it on deploy (`scripts/migrate-on-deploy.mjs`) |
 | how activities arrive or are mapped | [activity-sync](../processes/activity-sync.md) | [activity](../objects/data/activity.md) |
 | a lifetime trophy or its threshold | [achievement](../objects/data/achievement.md) | [athlete-stats](../objects/rules/athlete-stats.md), [award-trophies](../processes/award-trophies.md) |
 | yearly medal thresholds | [yearly-trophy](../objects/data/yearly-trophy.md) | [award-trophies](../processes/award-trophies.md) |
@@ -40,7 +40,7 @@ Nothing in the tree names these, so no code search finds them. They break silent
 | Strava push subscription (one per app) | `APP_URL/api/strava/webhook`; verify token `STRAVA_WEBHOOK_VERIFY_TOKEN` | [activity-sync](../processes/activity-sync.md) |
 | Strava API app settings | authorization callback domain = deployed host | [strava-sign-in](../processes/strava-sign-in.md) |
 | hosting environment | env vars in `.env.example` | [strava-sign-in](../processes/strava-sign-in.md) |
-| production Postgres | the schema; no `prisma/migrations/` is committed, the README mentions both `migrate` and `db push` | [team-trophy](../objects/data/team-trophy.md) (tolerates a missing table) |
+| production Postgres | the schema; migrations in `prisma/migrations/` (baseline `0_init`) are applied by `prisma migrate deploy` during Vercel production builds only (`scripts/migrate-on-deploy.mjs`); a failed migration fails the build | [team-trophy](../objects/data/team-trophy.md) (tolerates a missing table) |
 | members' installed web app and bookmarks | `/members/[id]/badges`, `public/manifest.webmanifest`, icons | [achievement](../objects/data/achievement.md) |
 | admins' spreadsheets | export column order | [admin-export](../processes/admin-export.md) |
 | owner to confirm | scheduled jobs, other repos, deploy config | none yet |

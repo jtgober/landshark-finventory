@@ -181,9 +181,7 @@ Bigger Than Last Year compares against a previous year that had activity in all 
 2028. The **Team** page (`/team`) shows progress for any year; 2026 is shown as a preview and is never awarded.
 Only the team's tier per year is stored (`TeamTrophyAward`, one row per year and trophy); who holds it is worked out
 when read, from who logged an activity that year, so nobody needs a row of their own. Awards are checked after a
-Strava webhook, after a kudos, when someone opens the Team page, and by **Recompute trophies**. This adds a table, so
-run `npx prisma db push` (or `prisma migrate`) before relying on it; until then pages show no team trophies instead of
-failing.
+Strava webhook, after a kudos, when someone opens the Team page, and by **Recompute trophies**.
 
 ### Year in review
 Every member has `/year-in-review/[year]`. From December 1 the dashboard links to it. Admins can open
@@ -194,8 +192,24 @@ any member's review with `?member=<id>`.
 race ranking.
 
 ### Database migrations
-New tables and columns are additive. After pulling, run `npx prisma migrate dev --name <name>` locally
-(or `npx prisma migrate deploy` if a migration folder is committed).
+Schema changes ship as migration folders in `prisma/migrations/`, and production applies them by itself: the `build`
+script runs `scripts/migrate-on-deploy.mjs`, which runs `prisma migrate deploy` on Vercel **production** deploys only
+(Preview deploys and local builds skip it). If a migration fails, the build fails and the previous version stays live.
+
+- **Changing the schema:** edit `prisma/schema.prisma`, run `npx prisma migrate dev --name <what-changed>` against your
+  local database, and commit the new folder with the code that uses it. Don't use `prisma db push` on production.
+- **Pooled connections:** if `DATABASE_URL` goes through a connection pooler (Neon's `-pooler` host, Supabase port
+  6543), also set `DIRECT_URL` in Vercel to the direct connection; migrations use it.
+- **Baseline:** `0_init` is the schema as it was when migrations started. A database created before then (production)
+  must be marked as already having it, once:
+
+  ```bash
+  npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+  npx prisma migrate resolve --applied 0_init
+  ```
+
+  The first command checks the database matches the schema (exit code 0, "No difference detected"); only then run the
+  second. Until the baseline is marked, production deploys stop with error P3005 and the site stays on the last version.
 
 ## Notes on scale
 
