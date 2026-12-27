@@ -7,3 +7,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Landshark Triathlon Club site
+
+Strava-connected club site (Next.js App Router, NextAuth, Prisma, Postgres). Setup and features: [README.md](README.md).
+
+| If you are | Go to |
+|---|---|
+| about to change code and want to know what it touches | [map/AGENTS.md](map/AGENTS.md) |
+| running, testing, or deploying | [README.md](README.md) (`npm test` runs the unit tests) |
