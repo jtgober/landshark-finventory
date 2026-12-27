@@ -15,7 +15,7 @@ A race on the club calendar (`Race`) and a member's "I'm in" (`RaceSignup`).
 
 ## Why this shape
 
-Any member can add a race; deleting the creator only nulls `createdByUserId` so the race stays. Signups are unique per race and member so the toggle is idempotent. Signup count feeds the "race ready" lifetime trophies, so signing up runs awarding.
+Any member can add a race; deleting the creator only nulls `createdByUserId` so the race stays. Signups are unique per race and member so the toggle is idempotent. Signup count feeds the "race ready" lifetime trophies, so signing up runs awarding. From race day on, the race page lists each signed-up member's activities from that calendar day, matched by date with nothing stored (`src/lib/raceDay.ts`); efforts shorter than a 300 m swim, 1 mi run, 3 mi ride or 10 minutes of anything else are left out as warm-ups.
 
 ## Shape
 
