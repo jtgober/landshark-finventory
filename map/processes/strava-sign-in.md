@@ -22,9 +22,9 @@ Tokens must be stored because the webhook acts for the member later with no sess
 
 ## Steps
 
-1. Provider config, scope and endpoints: `src/lib/auth.ts:18`.
-2. Upsert on sign-in: `src/lib/auth.ts:47`.
-3. Session gets our id: `src/lib/auth.ts:82`; type in `src/types/next-auth.d.ts`.
+1. Provider config, scope and endpoints: `src/lib/auth.ts:15`.
+2. Upsert on sign-in: `src/lib/auth.ts:44`.
+3. Session gets our id: `src/lib/auth.ts:75`; type in `src/types/next-auth.d.ts`.
 4. Admin pages and APIs re-read `isAdmin` from the database: `src/lib/admin.ts:10`.
 5. Missing activity scope is detected by `canReadActivities`: `src/lib/stravaScope.ts:7`.
 

@@ -1,12 +1,9 @@
 import type { NextAuthOptions } from "next-auth";
 import { prisma } from "./prisma";
+import { profileFields, type StravaAthleteProfile } from "./stravaProfile";
 
-interface StravaProfile {
+interface StravaProfile extends StravaAthleteProfile {
   id: number;
-  firstname: string;
-  lastname: string;
-  profile: string;
-  city: string | null;
 }
 
 export const authOptions: NextAuthOptions = {
@@ -53,10 +50,8 @@ export const authOptions: NextAuthOptions = {
         const user = await prisma.user.upsert({
           where: { stravaAthleteId: BigInt(stravaProfile.id) },
           update: {
-            firstName: stravaProfile.firstname,
-            lastName: stravaProfile.lastname,
-            profileImageUrl: stravaProfile.profile,
-            city: stravaProfile.city,
+            ...profileFields(stravaProfile),
+            profileCheckedAt: new Date(),
             accessToken: account.access_token!,
             refreshToken: account.refresh_token!,
             tokenExpiresAt: new Date((account.expires_at ?? 0) * 1000),
@@ -64,10 +59,8 @@ export const authOptions: NextAuthOptions = {
           },
           create: {
             stravaAthleteId: BigInt(stravaProfile.id),
-            firstName: stravaProfile.firstname,
-            lastName: stravaProfile.lastname,
-            profileImageUrl: stravaProfile.profile,
-            city: stravaProfile.city,
+            ...profileFields(stravaProfile),
+            profileCheckedAt: new Date(),
             accessToken: account.access_token!,
             refreshToken: account.refresh_token!,
             tokenExpiresAt: new Date((account.expires_at ?? 0) * 1000),

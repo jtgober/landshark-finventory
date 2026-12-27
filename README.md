@@ -225,3 +225,7 @@ avoid is a bulk sync of everyone's history at once, which is why this app
 deliberately doesn't do backfill. If you later want a "one-time catch-up"
 feature, implement it as a queued, rate-limited job — a few users at a
 time with backoff — rather than looping over all members synchronously.
+
+Profile photos, names and cities are read from Strava at sign-in, and again at most once a day per member after one
+of their activities syncs (`src/lib/stravaProfile.ts`), so the refresh adds at most one API call per active member
+per day. Members who haven't logged anything keep their last photo until they do, or until they sign in again.

@@ -19,11 +19,11 @@ Every webhook event names a Strava athlete, not our id, so `stravaAthleteId` is 
 
 ## Shape
 
-- `stravaAthleteId BigInt @unique`; profile fields refreshed on every sign-in
+- `stravaAthleteId BigInt @unique`; profile fields (name, photo, city) refreshed on every sign-in and, through `profileCheckedAt`, at most daily after an activity syncs ([activity-sync](../../processes/activity-sync.md))
 - `accessToken`, `refreshToken`, `tokenExpiresAt`, `scope` (comma separated, as Strava returns it)
 - `isAdmin Boolean @default(false)`; `createdAt` is the join date (admin activity log, "club regular" trophy)
 
-Citations: `prisma/schema.prisma:10`, `src/lib/auth.ts:53` (upsert on sign-in), `src/lib/admin.ts:10` (admin read per request), `src/lib/stravaScope.ts:7`
+Citations: `prisma/schema.prisma:10`, `src/lib/auth.ts:50` (upsert on sign-in), `src/lib/admin.ts:10` (admin read per request), `src/lib/stravaScope.ts:7`
 
 ## Connected to
 

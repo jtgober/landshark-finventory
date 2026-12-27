@@ -1,7 +1,7 @@
 import { prisma } from "./prisma";
 
 const STRAVA_TOKEN_URL = "https://www.strava.com/oauth/token";
-const STRAVA_API_BASE = "https://www.strava.com/api/v3";
+export const STRAVA_API_BASE = "https://www.strava.com/api/v3";
 
 /**
  * Returns a valid access token for the given club member, refreshing it

@@ -24,7 +24,7 @@ There is no backfill: rows exist only for activities created or updated after a 
 - metric units: `distanceMeters`, `totalElevationGain` (meters), `movingTimeSeconds`
 - two clocks: `startDate` (UTC instant, indexed) and `startDateLocal` (wall clock stored as UTC)
 
-Citations: `prisma/schema.prisma:39`, `src/app/api/strava/webhook/route.ts:69` (field mapping), `src/lib/streaks.ts:4` (why UTC getters on `startDateLocal`)
+Citations: `prisma/schema.prisma:39`, `src/app/api/strava/webhook/route.ts:70` (field mapping), `src/lib/streaks.ts:4` (why UTC getters on `startDateLocal`)
 
 ## Connected to
 
@@ -35,7 +35,7 @@ Citations: `prisma/schema.prisma:39`, `src/app/api/strava/webhook/route.ts:69` (
 
 ## If you change this
 
-- **Hits:** the webhook field mapping (`src/app/api/strava/webhook/route.ts:69`); every `select` that names columns: `src/lib/awardAchievements.ts:15`, `src/lib/teamTrophiesDb.ts:20`, `src/lib/yearSummaryDb.ts:12`, `src/app/api/admin/export/route.ts:24`, `src/app/api/admin/export/monthly/route.ts:21`, the `groupBy` in `src/app/dashboard/page.tsx:58` and `src/app/api/share/top5/route.tsx:118`; the raw SQL `EXTRACT(YEAR FROM "startDate")` in `src/app/dashboard/page.tsx` (renaming a column breaks it silently at runtime, not at type-check).
+- **Hits:** the webhook field mapping (`src/app/api/strava/webhook/route.ts:70`); every `select` that names columns: `src/lib/awardAchievements.ts:15`, `src/lib/teamTrophiesDb.ts:20`, `src/lib/yearSummaryDb.ts:12`, `src/app/api/admin/export/route.ts:24`, `src/app/api/admin/export/monthly/route.ts:21`, the `groupBy` in `src/app/dashboard/page.tsx:58` and `src/app/api/share/top5/route.tsx:118`; the raw SQL `EXTRACT(YEAR FROM "startDate")` in `src/app/dashboard/page.tsx` (renaming a column breaks it silently at runtime, not at type-check).
 - **Does not hit:** frozen [year-summary](year-summary.md) rows (they keep old numbers until re-finalized); stored awards (never lowered).
 
 ## Surfaces

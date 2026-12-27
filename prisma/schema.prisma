@@ -8,12 +8,14 @@ datasource db {
 }
 
 model User {
-  id              String     @id @default(cuid())
-  stravaAthleteId BigInt     @unique
-  firstName       String?
-  lastName        String?
-  profileImageUrl String?
-  city            String?
+  id               String    @id @default(cuid())
+  stravaAthleteId  BigInt    @unique
+  firstName        String?
+  lastName         String?
+  profileImageUrl  String?
+  // When the Strava profile (photo, name, city) was last read: at sign-in, then at most daily after an activity syncs.
+  profileCheckedAt DateTime?
+  city             String?
 
   // Strava OAuth tokens for this athlete, used to refresh and to fetch
   // activity detail when a webhook event comes in for them.

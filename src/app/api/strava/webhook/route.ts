@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { fetchStravaActivity } from "@/lib/strava";
+import { refreshProfileIfStale } from "@/lib/stravaProfile";
 import { awardForUser } from "@/lib/awardAchievements";
 import { awardCurrentYearQuietly } from "@/lib/teamTrophiesDb";
 
@@ -100,4 +101,13 @@ async function processEvent(event: StravaWebhookEvent) {
 
   // Team trophies read the whole club's year, so run them after the response has gone out.
   after(() => awardCurrentYearQuietly());
+
+  // Keep the member's photo, name and city current: at most one Strava call per member per day, after the ack.
+  after(async () => {
+    try {
+      await refreshProfileIfStale(user.id);
+    } catch (err) {
+      console.error("Failed to refresh Strava profile for user", user.id, err);
+    }
+  });
 }
