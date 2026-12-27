@@ -134,8 +134,8 @@ export default async function YearInReviewPage({
               </div>
               <div className="rounded-lg border bg-white p-4">
                 <p className="text-xs text-gray-500">Best streak</p>
-                <p className="text-xl font-bold font-display tabular-nums">{s.bestDayStreak} days</p>
-                <p className="text-xs text-gray-500">{s.bestWeekStreak} weeks in a row</p>
+                <p className="text-xl font-bold font-display tabular-nums">{s.bestDayStreak} {s.bestDayStreak === 1 ? "day" : "days"}</p>
+                <p className="text-xs text-gray-500">{s.bestWeekStreak} {s.bestWeekStreak === 1 ? "week" : "weeks"} in a row</p>
               </div>
               <div className="rounded-lg border bg-white p-4">
                 <p className="text-xs text-gray-500">Kudos received</p>
@@ -143,8 +143,12 @@ export default async function YearInReviewPage({
                 <p className="text-xs text-gray-500">{s.kudosGiven} given</p>
               </div>
               <div className="rounded-lg border bg-white p-4">
-                <p className="text-xs text-gray-500">Races signed up for</p>
-                <p className="text-xl font-bold font-display tabular-nums">{s.racesEntered}</p>
+                <p className="text-xs text-gray-500">Races raced</p>
+                <p className="text-xl font-bold font-display tabular-nums">{s.racesCompleted}</p>
+                <p className="text-xs text-gray-500">
+                  {s.racesEntered} signed up
+                  {!finalized && s.racesEntered > s.racesCompleted && `, ${s.racesEntered - s.racesCompleted} still to come`}
+                </p>
               </div>
             </section>
 

@@ -183,6 +183,8 @@ model AthleteYearSummary {
   kudosReceived         Int
   kudosGiven            Int
   racesEntered          Int
+  // Signed-up races whose date had passed when the year was finalized.
+  racesCompleted        Int   @default(0)
   achievementsEarned    Int
   monthlyMeters         Json
 

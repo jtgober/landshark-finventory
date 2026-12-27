@@ -19,7 +19,7 @@ Activities are hard-deleted when deleted on Strava, so live numbers drift after 
 
 ## Shape
 
-- `AthleteYearSummary`: one row per `[userId, year]`; distance by sport, counts, streaks, kudos, races, achievements, `monthlyMeters Json` (12 numbers)
+- `AthleteYearSummary`: one row per `[userId, year]`; distance by sport, counts, streaks, kudos, races (`racesEntered` signed up for that year; `racesCompleted` of those dated on or before the compute or freeze time), achievements, `monthlyMeters Json` (12 numbers)
 - `getMemberYearSummary` returns `{ summary, finalized }`; `clubYearTotals` uses snapshots if any exist for the year
 - activity part computed by `summarizeYearActivities` (`src/lib/yearSummary.ts:35`)
 

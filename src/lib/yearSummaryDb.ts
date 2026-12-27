@@ -6,9 +6,9 @@ const yearBounds = (year: number) => ({
   lt: new Date(Date.UTC(year + 1, 0, 1)),
 });
 
-export async function computeLiveSummary(userId: string, year: number): Promise<YearSummary> {
+export async function computeLiveSummary(userId: string, year: number, now = new Date()): Promise<YearSummary> {
   const bounds = yearBounds(year);
-  const [activities, kudosReceived, kudosGiven, racesEntered, achievementsEarned] = await Promise.all([
+  const [activities, kudosReceived, kudosGiven, racesEntered, racesCompleted, achievementsEarned] = await Promise.all([
     prisma.activity.findMany({
       where: { userId, startDateLocal: bounds },
       select: { startDateLocal: true, sportType: true, distanceMeters: true, movingTimeSeconds: true, totalElevationGain: true },
@@ -16,9 +16,17 @@ export async function computeLiveSummary(userId: string, year: number): Promise<
     prisma.kudos.count({ where: { activity: { userId, startDateLocal: bounds } } }),
     prisma.kudos.count({ where: { giverId: userId, createdAt: bounds } }),
     prisma.raceSignup.count({ where: { userId, race: { date: bounds } } }),
+    prisma.raceSignup.count({ where: { userId, race: { date: { ...bounds, lte: now } } } }),
     prisma.userAchievement.count({ where: { userId, awardedAt: bounds } }),
   ]);
-  return { ...summarizeYearActivities(activities, year), kudosReceived, kudosGiven, racesEntered, achievementsEarned };
+  return {
+    ...summarizeYearActivities(activities, year),
+    kudosReceived,
+    kudosGiven,
+    racesEntered,
+    racesCompleted,
+    achievementsEarned,
+  };
 }
 
 export interface MemberYearSummary {
@@ -72,7 +80,7 @@ export async function finalizeYear(year: number): Promise<number> {
   const users = await prisma.user.findMany({ select: { id: true } });
   const now = new Date();
   for (const { id } of users) {
-    const summary = await computeLiveSummary(id, year);
+    const summary = await computeLiveSummary(id, year, now);
     await prisma.athleteYearSummary.upsert({
       where: { userId_year: { userId: id, year } },
       create: { userId: id, year, ...summary, finalizedAt: now },

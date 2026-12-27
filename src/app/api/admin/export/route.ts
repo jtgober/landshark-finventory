@@ -74,7 +74,7 @@ async function buildRows(type: ExportType, year: number): Promise<CsvCell[][]> {
   const rows: CsvCell[][] = [[
     "Member", "City", "Year", "Status", "Total (mi)", "Bike (mi)", "Run (mi)", "Swim (mi)", "Activities", "Moving time (h)",
     "Elevation (ft)", "Longest effort (mi)", "Best day streak", "Best week streak", "Kudos received", "Kudos given",
-    "Races entered", "Trophies earned", "Bike trophy", "Run trophy", "Swim trophy", "Complete Athlete trophy",
+    "Races signed up for", "Races raced", "Trophies earned", "Bike trophy", "Run trophy", "Swim trophy", "Complete Athlete trophy",
   ]];
   for (let i = 0; i < users.length; i += 10) {
     const batch = await Promise.all(users.slice(i, i + 10).map((u) => getMemberYearSummary(u.id, year)));
@@ -83,7 +83,7 @@ async function buildRows(type: ExportType, year: number): Promise<CsvCell[][]> {
       rows.push([
         fullName(u), u.city, year, finalized ? "finalized" : "live", miles(s.totalMeters), miles(s.rideMeters), miles(s.runMeters),
         miles(s.swimMeters), s.activityCount, round(s.movingSeconds / 3600), Math.round(s.elevationMeters * 3.28084),
-        miles(s.longestActivityMeters), s.bestDayStreak, s.bestWeekStreak, s.kudosReceived, s.kudosGiven, s.racesEntered,
+        miles(s.longestActivityMeters), s.bestDayStreak, s.bestWeekStreak, s.kudosReceived, s.kudosGiven, s.racesEntered, s.racesCompleted,
         s.achievementsEarned, year >= YEARLY_BADGES_START_YEAR ? tierOf(u.id, "RIDE") : "", year >= YEARLY_BADGES_START_YEAR ? tierOf(u.id, "RUN") : "",
         year >= YEARLY_BADGES_START_YEAR ? tierOf(u.id, "SWIM") : "", year >= YEARLY_BADGES_START_YEAR ? tierOf(u.id, "COMPLETE") : "",
       ]);

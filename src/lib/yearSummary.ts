@@ -28,7 +28,10 @@ export interface YearActivityStats {
 export interface YearSummary extends YearActivityStats {
   kudosReceived: number;
   kudosGiven: number;
+  /** Races on the club's list for this year that the member signed up for. */
   racesEntered: number;
+  /** Of those, the ones whose date has passed (as of when the summary was computed or frozen). */
+  racesCompleted: number;
   achievementsEarned: number;
 }
 

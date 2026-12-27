@@ -23,7 +23,7 @@ Every member who logged an activity in the year holds every trophy the team earn
 - `TEAM_TROPHIES` (8 defs with thresholds), `computeTeamYearStats` (pure), `isAwardYear` (>= 2027)
 - `loadTeamYearStats` reads the whole club's year: this year's and last year's activities, first activity per member, kudos count
 
-Citations: `prisma/schema.prisma:196`, `src/lib/teamTrophies.ts:63`, `src/lib/teamTrophies.ts:169`, `src/lib/teamTrophies.ts:189`, `src/lib/teamTrophiesDb.ts:15`, `src/lib/teamTrophiesDb.ts:30`, `src/lib/teamTrophiesDb.ts:122`
+Citations: `prisma/schema.prisma:198`, `src/lib/teamTrophies.ts:63`, `src/lib/teamTrophies.ts:169`, `src/lib/teamTrophies.ts:189`, `src/lib/teamTrophiesDb.ts:15`, `src/lib/teamTrophiesDb.ts:30`, `src/lib/teamTrophiesDb.ts:122`
 
 ## Connected to
 
