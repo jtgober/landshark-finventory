@@ -28,6 +28,12 @@ export default async function AdminHomePage() {
             </Link>
           </li>
           <li>
+            <Link href="/admin/sync" className="block rounded-lg border bg-white p-4 hover:bg-gray-50">
+              <p className="font-medium">Strava sync</p>
+              <p className="text-sm text-gray-500">Check that Strava is still sending members&apos; activities.</p>
+            </Link>
+          </li>
+          <li>
             <Link href="/admin/members" className="block rounded-lg border bg-white p-4 hover:bg-gray-50">
               <p className="font-medium">Manage members</p>
               <p className="text-sm text-gray-500">Make admins, and refresh photos from Strava.</p>

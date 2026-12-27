@@ -81,6 +81,10 @@ npm run webhook:view     # confirms it and shows its id
 npm run webhook:delete <id>   # only if you need to re-register
 ```
 
+Once deployed, **Admin → Strava sync** shows whether the subscription exists and points at this site, when the last
+activity arrived, and warns after two days with no new activities. If the subscription is missing, its **Register
+with Strava** button registers it again (the same as `webhook:create`, using `APP_URL`, else `NEXTAUTH_URL`).
+
 ## Deploying
 
 Any Next.js host works. The path of least resistance is **Vercel** (for the
