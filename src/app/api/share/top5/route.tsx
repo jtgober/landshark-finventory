@@ -54,23 +54,40 @@ async function combinedCard({
   range: string;
   label: string;
 }) {
-  const sections: CombinedSection[] = SHARE_SPORTS.map((sport) => ({
-    label: SECTION_HEADINGS[sport].toUpperCase(),
-    rows: buildLeaderboard(rows, members, sport, false)
-      .slice(0, 5)
-      .map((entry, i) => {
-        const name = cardSafeName(shortName(members.get(entry.userId)));
-        return { rank: i + 1, name, value: entryValueText(entry, false), initials: initialsOf(name) };
-      }),
-  }));
-  if (sections.every((s) => s.rows.length === 0)) {
+  const tops = SHARE_SPORTS.map((sport) => buildLeaderboard(rows, members, sport, false).slice(0, 5));
+  if (tops.every((top) => top.length === 0)) {
     return NextResponse.json({ error: "no activity in this period" }, { status: 404 });
   }
 
-  const [font, logoBytes] = await Promise.all([
+  // A member can lead more than one discipline: fetch each photo once.
+  const photoUrls = [
+    ...new Set(
+      tops
+        .flat()
+        .map((e) => e.image)
+        .filter((u): u is string => !!u),
+    ),
+  ];
+  const [photos, font, logoBytes] = await Promise.all([
+    Promise.all(photoUrls.map((url) => fetchAvatarDataUrl(url))),
     loadAsset("/fonts/LiberationSans-Bold.ttf", origin),
     loadAsset("/icons/icon-512.png", origin),
   ]);
+  const photoByUrl = new Map(photoUrls.map((url, i) => [url, photos[i]]));
+
+  const sections: CombinedSection[] = SHARE_SPORTS.map((sport, s) => ({
+    label: SECTION_HEADINGS[sport].toUpperCase(),
+    rows: tops[s].map((entry, i) => {
+      const name = cardSafeName(shortName(members.get(entry.userId)));
+      return {
+        rank: i + 1,
+        name,
+        value: entryValueText(entry, false),
+        avatar: (entry.image && photoByUrl.get(entry.image)) || null,
+        initials: initialsOf(name),
+      };
+    }),
+  }));
   const logo = logoBytes ? `data:image/png;base64,${Buffer.from(logoBytes).toString("base64")}` : null;
 
   const { png, degraded } = await renderCombinedCard({

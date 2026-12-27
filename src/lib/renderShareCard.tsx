@@ -84,13 +84,19 @@ export interface CombinedRenderInput {
   siteHost: string;
 }
 
-/** The all-disciplines card, with a plain fallback (no logo, built-in font) if the full version fails. */
-export async function renderCombinedCard(
-  input: CombinedRenderInput,
-): Promise<{ png: ArrayBuffer; degraded: "plain" | null }> {
-  const attempts: ["plain" | null, CombinedRenderInput][] = [
+/**
+ * The all-disciplines card, falling back like the single card: without photos if one breaks the render,
+ * then plain (no photos, no logo, built-in font).
+ */
+export async function renderCombinedCard(input: CombinedRenderInput): Promise<RenderedCard> {
+  const noPhotos: CombinedRenderInput = {
+    ...input,
+    sections: input.sections.map((s) => ({ ...s, rows: s.rows.map((r) => ({ ...r, avatar: null })) })),
+  };
+  const attempts: [RenderedCard["degraded"], CombinedRenderInput][] = [
     [null, input],
-    ["plain", { ...input, logo: null, font: null }],
+    ["no-photos", noPhotos],
+    ["plain", { ...noPhotos, logo: null, font: null }],
   ];
   let lastError: unknown;
   for (const [degraded, attempt] of attempts) {

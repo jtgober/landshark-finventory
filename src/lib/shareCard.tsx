@@ -191,6 +191,8 @@ export interface CombinedRow {
   rank: number;
   name: string;
   value: string;
+  /** A data: URL for the member's photo, or null to show initials. */
+  avatar: string | null;
   initials: string;
 }
 
@@ -199,7 +201,7 @@ export interface CombinedSection {
   rows: CombinedRow[];
 }
 
-/** One tall card with the top 5 for every discipline. Rows are tighter than the single-discipline card and use initials. */
+/** One tall card with the top 5 for every discipline. Rows are tighter than the single-discipline card. */
 export function CombinedCard({
   title,
   subtitle,
@@ -322,22 +324,32 @@ export function CombinedCard({
                   >
                     {row.rank}
                   </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: 40,
-                      height: 40,
-                      borderRadius: 20,
-                      backgroundColor: "#DCE4F6",
-                      color: "#183A88",
-                      fontSize: 18,
-                      marginRight: 14,
-                    }}
-                  >
-                    {row.initials}
-                  </div>
+                  {row.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+                    <img
+                      src={row.avatar}
+                      width={40}
+                      height={40}
+                      style={{ borderRadius: 20, objectFit: "cover", marginRight: 14 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: 40,
+                        height: 40,
+                        borderRadius: 20,
+                        backgroundColor: "#DCE4F6",
+                        color: "#183A88",
+                        fontSize: 18,
+                        marginRight: 14,
+                      }}
+                    >
+                      {row.initials}
+                    </div>
+                  )}
                   <div
                     style={{
                       display: "flex",

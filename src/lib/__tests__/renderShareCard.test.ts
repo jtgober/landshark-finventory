@@ -7,6 +7,10 @@ import { cardSafeName, initialsOf, type CardRow } from "../shareCard";
 const WEBP_AS_JPEG =
   "data:image/jpeg;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQBACdASpAAEAAPm02mEkkIyKhIggAgA2JaQB2APwAACDQri2IXGAUQAD+6zb///OJY6nd3Z///NgQM0PnpFa4mPUcAAAA";
 
+// An 8x8 blue PNG: a valid photo.
+const TINY_PNG =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFElEQVR4nGOUc1/MgA0wYRUdtBIA0rMBGH3XCasAAAAASUVORK5CYII=";
+
 const fontFile = readFileSync(new URL("../../../public/fonts/LiberationSans-Bold.ttf", import.meta.url));
 const font = fontFile.buffer.slice(fontFile.byteOffset, fontFile.byteOffset + fontFile.byteLength) as ArrayBuffer;
 
@@ -87,7 +91,13 @@ describe("renderShareCard", () => {
 
 describe("renderCombinedCard", () => {
   const rows = (n: number) =>
-    Array.from({ length: n }, (_, i) => ({ rank: i + 1, name: `Member ${i + 1}`, value: "10.0 mi", initials: "M" }));
+    Array.from({ length: n }, (_, i) => ({
+      rank: i + 1,
+      name: `Member ${i + 1}`,
+      value: "10.0 mi",
+      avatar: null as string | null,
+      initials: "M",
+    }));
   const combined = (extra: Partial<CombinedRenderInput> = {}): CombinedRenderInput => ({
     title: "Top 5 by Discipline",
     subtitle: "This Week",
@@ -125,5 +135,37 @@ describe("renderCombinedCard", () => {
   it("draws without the custom font or logo", async () => {
     const result = await renderCombinedCard(combined({ font: null, logo: null }));
     expect(isPng(result.png)).toBe(true);
+  });
+
+  it("draws members' photos", async () => {
+    const withPhoto = rows(5).map((r, i) => (i === 0 ? { ...r, avatar: TINY_PNG } : r));
+    const result = await renderCombinedCard(
+      combined({
+        sections: [
+          { label: "RUN", rows: withPhoto },
+          { label: "BIKE", rows: rows(5) },
+          { label: "SWIM", rows: rows(5) },
+        ],
+      }),
+    );
+    expect(result.degraded).toBeNull();
+    expect(isPng(result.png)).toBe(true);
+  });
+
+  it("falls back to initials when a photo breaks the render", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken = rows(5).map((r, i) => (i === 0 ? { ...r, avatar: WEBP_AS_JPEG } : r));
+    const result = await renderCombinedCard(
+      combined({
+        sections: [
+          { label: "RUN", rows: broken },
+          { label: "BIKE", rows: rows(5) },
+          { label: "SWIM", rows: rows(5) },
+        ],
+      }),
+    );
+    expect(result.degraded).toBe("no-photos");
+    expect(isPng(result.png)).toBe(true);
+    spy.mockRestore();
   });
 });
