@@ -217,7 +217,7 @@ export default async function DashboardPage({
         {new Date().getMonth() === 11 && (
           <Link
             href={`/year-in-review/${currentYear}`}
-            className="mb-4 block rounded-lg border border-brand-600 bg-brand-600 p-4 text-center font-medium text-white"
+            className="mb-4 block rounded-lg border border-shark-700 bg-shark-700 hover:bg-shark-800 p-4 text-center font-medium text-white"
           >
             Your {currentYear} year in review is ready &rarr;
           </Link>

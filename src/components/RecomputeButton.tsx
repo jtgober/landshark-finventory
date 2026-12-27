@@ -32,7 +32,7 @@ export default function RecomputeButton() {
       <button
         onClick={run}
         disabled={isPending}
-        className="min-h-11 rounded-full border border-brand-600 bg-brand-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="min-h-11 rounded-full border border-shark-700 bg-shark-700 hover:bg-shark-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
       >
         {isPending ? "Recomputing..." : "Recompute trophies"}
       </button>

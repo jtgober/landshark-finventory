@@ -32,7 +32,7 @@ export default async function RacesPage() {
           <h1 className="text-2xl font-bold">Race Calendar</h1>
           <Link
             href="/races/new"
-            className="rounded-full border border-brand-600 bg-brand-600 px-4 py-2 text-sm font-medium text-white"
+            className="rounded-full border border-shark-700 bg-shark-700 hover:bg-shark-800 px-4 py-2 text-sm font-medium text-white"
           >
             + Add a Race
           </Link>

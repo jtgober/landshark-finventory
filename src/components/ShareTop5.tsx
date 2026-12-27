@@ -178,7 +178,7 @@ export default function ShareTop5({
             <button
               type="button"
               onClick={copyCaption}
-              className={`${buttonClass} border-brand-600 bg-brand-600 text-white`}
+              className={`${buttonClass} border-shark-700 bg-shark-700 hover:bg-shark-800 text-white`}
             >
               Copy caption
             </button>

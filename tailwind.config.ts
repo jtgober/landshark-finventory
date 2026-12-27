@@ -1,8 +1,8 @@
 import type { Config } from "tailwindcss";
 import colors from "tailwindcss/colors";
 
-// Club colors, sampled from public/logo-nav.png. Red is for actions and "you did this"; blue is for selection,
-// links and data. Bronze, silver and gold belong to trophies only (src/components/BadgeArt.tsx).
+// Club blue, sampled from the shark in public/logo-nav.png: buttons, selected tabs, links and data. Bronze, silver
+// and gold belong to trophies only (src/components/BadgeArt.tsx).
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
@@ -10,15 +10,6 @@ const config: Config = {
       colors: {
         // Cool grays sit better next to the shark blue than Tailwind's neutral gray.
         gray: colors.slate,
-        brand: {
-          50: "#FDEEF0",
-          100: "#FAD5DA",
-          200: "#F2A8B1",
-          600: "#C8182B",
-          700: "#A31222",
-          800: "#7E0E1A",
-          900: "#5C0A13",
-        },
         shark: {
           50: "#EEF2FB",
           100: "#DCE4F6",

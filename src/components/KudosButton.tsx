@@ -35,7 +35,7 @@ export default function KudosButton({
       onClick={toggle}
       disabled={isPending}
       className={`flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full border px-3 py-2 text-sm transition-colors ${
-        given ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-gray-300 text-gray-600 hover:border-brand-600"
+        given ? "border-shark-600 bg-shark-50 font-medium text-shark-800" : "border-gray-300 text-gray-600 hover:border-shark-600"
       } disabled:opacity-50`}
     >
       <span>👏</span>
