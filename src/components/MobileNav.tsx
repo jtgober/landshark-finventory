@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import ShareSiteDialog from "@/components/ShareSiteDialog";
 import { useInstallPrompt } from "@/components/useInstallPrompt";
 
@@ -92,9 +93,13 @@ export default function MobileNav({ isAdmin, userId }: { isAdmin: boolean; userI
                 Install app
               </button>
             )}
-            <a href="/api/auth/signout" className="ml-auto text-sm text-gray-600 hover:text-gray-900">
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/" })}
+              className="ml-auto text-sm text-gray-600 hover:text-gray-900"
+            >
               Sign Out
-            </a>
+            </button>
           </div>
 
           <button
@@ -160,12 +165,13 @@ export default function MobileNav({ isAdmin, userId }: { isAdmin: boolean; userI
                   </li>
                 )}
                 <li className="border-t pt-1">
-                  <a
-                    href="/api/auth/signout"
-                    className="flex min-h-12 items-center rounded-md px-3 text-base text-gray-600"
+                  <button
+                    type="button"
+                    onClick={() => signOut({ callbackUrl: "/" })}
+                    className="flex min-h-12 w-full items-center rounded-md px-3 text-base text-gray-600"
                   >
                     Sign Out
-                  </a>
+                  </button>
                 </li>
               </ul>
             </div>
