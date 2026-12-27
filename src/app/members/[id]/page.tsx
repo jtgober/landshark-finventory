@@ -103,7 +103,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
                 href={stravaAthleteUrl(member.stravaAthleteId)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-strava-700 underline-offset-2 hover:underline"
+                className="font-semibold text-shark-700 underline-offset-2 hover:underline"
               >
                 View on Strava
                 <span className="sr-only"> (opens in a new tab)</span>

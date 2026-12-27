@@ -20,12 +20,6 @@ const config: Config = {
           800: "#122C68",
           900: "#0D1F4A",
         },
-        // Strava's orange, darkened enough for white text to pass contrast. Only for Strava's own buttons and labels.
-        strava: {
-          50: "#FFF1EA",
-          600: "#CC3D00",
-          700: "#A83200",
-        },
       },
       fontFamily: {
         sans: ["var(--font-body)", "ui-sans-serif", "system-ui", "sans-serif"],
