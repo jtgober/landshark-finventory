@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { notFound, redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { activitySummary, formatDistance, formatDuration, formatElevation, formatMemberSince, stravaAthleteUrl } from "@/lib/format";
+import { activitySummary, formatDistance, formatElevation, formatMemberSince, stravaAthleteUrl } from "@/lib/format";
 import { categorizeSport, type SportCategory } from "@/lib/sport";
 import KudosButton from "@/components/KudosButton";
 import BadgeShelf from "@/components/BadgeShelf";
@@ -37,6 +37,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
     orderBy: { startDate: "desc" },
   });
 
+  // eslint-disable-next-line react-hooks/purity -- server component: runs once per request, so reading the clock is intended.
   const now = Date.now();
   const weekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
   const monthAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);

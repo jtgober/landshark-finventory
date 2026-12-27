@@ -34,6 +34,7 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
   if (!Number.isInteger(year) || year < 2000 || year > currentYear + 1) notFound();
 
   const bounds = { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) };
+  // eslint-disable-next-line react-hooks/purity -- server component: runs once per request, so reading the clock is intended.
   const since30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
   const [users, activities, yearlyTotals, kudosGiven, races, badgeGroups, inactive] = await Promise.all([

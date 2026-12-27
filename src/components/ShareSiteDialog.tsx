@@ -23,6 +23,7 @@ export default function ShareSiteDialog({
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- navigator only exists in the browser; reading it after mount keeps server and client HTML the same.
     setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
   }, []);
 

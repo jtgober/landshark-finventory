@@ -30,6 +30,7 @@ export default function ShareTop5({
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- navigator only exists in the browser; reading it after mount keeps server and client HTML the same.
     setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
   }, []);
 
@@ -39,6 +40,7 @@ export default function ShareTop5({
     if (!open) return;
     const controller = new AbortController();
     let objectUrl = "";
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clear the previous card as the dialog opens, before fetching the new one.
     setImage(null);
     setImageError("");
     (async () => {

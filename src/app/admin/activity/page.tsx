@@ -33,6 +33,7 @@ function formatAgo(date: Date, now: number): string {
 export default async function AdminActivityLogPage() {
   await requireAdminPage();
 
+  // eslint-disable-next-line react-hooks/purity -- server component: runs once per request, so reading the clock is intended.
   const now = Date.now();
   const [recent, total, last7, last30, allScopes] = await Promise.all([
     prisma.user.findMany({

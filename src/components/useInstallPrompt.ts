@@ -31,6 +31,7 @@ export function useInstallPrompt(): InstallState {
   const [platform, setPlatform] = useState<InstallPlatform>("desktop");
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the platform and install state only exist in the browser; read them after mount.
     setPlatform(detectPlatform(navigator.userAgent, navigator.maxTouchPoints));
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||

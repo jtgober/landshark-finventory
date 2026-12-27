@@ -187,6 +187,10 @@ Strava webhook, after a kudos, when someone opens the Team page, and by **Recomp
 Every member has `/year-in-review/[year]`. From December 1 the dashboard links to it. Admins can open
 any member's review with `?member=<id>`.
 
+### Lint
+`npm run lint` runs ESLint with Next.js's recommended rules (`eslint.config.mjs`). Next.js 16 removed `next lint` and
+`next build` no longer lints, so run it before pushing. A rule switched off for one line says why in a comment.
+
 ### Tests
 `npm test` runs the unit tests for streaks, achievements, yearly badges, team trophies, year summaries, CSV export and
 race ranking.

@@ -4,8 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { activitySummary, formatCount, formatDistance, formatDuration, formatElevation, formatHours } from "@/lib/format";
-import { categorizeSport, SPORT_TABS } from "@/lib/sport";
+import { activitySummary, formatCount, formatDistance, formatElevation, formatHours } from "@/lib/format";
+import { SPORT_TABS } from "@/lib/sport";
 import { isValidRange, parseOffset, periodLabel, PRIMARY_RANGES, rangeWindow, supportsOffset } from "@/lib/dateRange";
 import { buildLeaderboard, type GroupRow } from "@/lib/leaderboard";
 import {

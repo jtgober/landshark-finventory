@@ -94,7 +94,7 @@ export default async function MemberBadgesPage({ params }: { params: Promise<{ i
           <h2 className="mb-3 text-lg font-bold">Earned</h2>
           {earnedNewestFirst.length === 0 ? (
             <p className="text-sm text-gray-500">
-              No trophies yet. They're awarded automatically as activities sync from Strava.
+              No trophies yet. They&apos;re awarded automatically as activities sync from Strava.
             </p>
           ) : (
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-2 gap-y-3">
@@ -137,7 +137,7 @@ export default async function MemberBadgesPage({ params }: { params: Promise<{ i
         )}
 
         <h2 className="mb-1 mt-8 text-xl font-bold">Every trophy</h2>
-        <p className="mb-3 text-sm text-gray-500">Open a group to see each ladder and what's left to earn.</p>
+        <p className="mb-3 text-sm text-gray-500">Open a group to see each ladder and what&apos;s left to earn.</p>
         {GROUPS.map((group) => {
           const groupDefs = ACHIEVEMENTS.filter(
             (a) => ACHIEVEMENT_FAMILIES.find((f) => f.key === a.family)?.group === group,

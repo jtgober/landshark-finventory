@@ -9,6 +9,7 @@ export default async function MembersPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect("/");
 
+  // eslint-disable-next-line react-hooks/purity -- server component: runs once per request, so reading the clock is intended.
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
   const users = await prisma.user.findMany({

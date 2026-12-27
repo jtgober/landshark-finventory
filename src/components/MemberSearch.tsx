@@ -34,7 +34,7 @@ export default function MemberSearch({ members }: { members: RosterMember[] }) {
       />
 
       <ul className="divide-y divide-gray-200 overflow-hidden rounded-lg border bg-white">
-        {filtered.length === 0 && <li className="p-4 text-sm text-gray-500">No members match "{query}".</li>}
+        {filtered.length === 0 && <li className="p-4 text-sm text-gray-500">No members match &ldquo;{query}&rdquo;.</li>}
         {filtered.map((m) => (
           <li key={m.id}>
             <Link href={`/members/${m.id}`} className="flex items-center gap-3 p-3 hover:bg-gray-50 sm:p-4">

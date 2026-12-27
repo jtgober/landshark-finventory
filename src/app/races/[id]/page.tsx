@@ -56,10 +56,10 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ id:
         </div>
 
         <section>
-          <h2 className="mb-3 text-lg font-semibold">Who's Racing ({race.signups.length})</h2>
+          <h2 className="mb-3 text-lg font-semibold">Who&apos;s Racing ({race.signups.length})</h2>
           {race.signups.length === 0 ? (
             <p className="rounded-lg border bg-white p-4 text-sm text-gray-500">
-              No one's signed up yet — be the first.
+              No one&apos;s signed up yet — be the first.
             </p>
           ) : (
             <ul className="divide-y divide-gray-200 overflow-hidden rounded-lg border bg-white">
