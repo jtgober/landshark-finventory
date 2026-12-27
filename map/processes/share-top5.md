@@ -18,19 +18,20 @@ The leaderboard on screen becomes a shareable image and caption.
 
 ## Why this shape
 
-Facebook can't be pre-filled from a website, so members get an image and a caption to paste. Names are first name plus last initial because the card is public. The font and logo load from the site, falling back to disk, so the card still draws when one source fails.
+Facebook can't be pre-filled from a website, so members get an image and a caption to paste. Names are first name plus last initial because the card is public. The font and logo load from the site, falling back to disk (`src/lib/shareAssets.ts`), so the card still draws when one source fails.
 
 ## Steps
 
-1. Params and auth: `src/app/api/share/top5/route.tsx:93`.
-2. Same grouping as the dashboard: `src/app/api/share/top5/route.tsx:118`.
+1. Params and auth: `src/app/api/share/top5/route.tsx:89`.
+2. Same grouping as the dashboard: `src/app/api/share/top5/route.tsx:114`.
 3. Avatar safety: `src/lib/avatarUrl.ts:6`, `src/lib/avatarFetch.ts:27`.
-4. Render with fallbacks: `src/lib/renderShareCard.tsx:58`; layout `src/lib/shareCard.tsx`.
+4. Render with fallbacks: `src/lib/renderShareCard.tsx:60`; layout `src/lib/shareCard.tsx`.
 5. Caption text: `src/lib/shareTop5.ts:48`.
 
 ## If you change this
 
 - **Hits:** [leaderboard](../objects/rules/leaderboard.md) parity with `/dashboard`, `public/fonts/LiberationSans-Bold.ttf` and `public/icons/icon-512.png` (loaded by path), tests `shareTop5.test.ts`, `renderShareCard.test.ts`, `avatarFetch.test.ts`, `avatarUrl.test.ts`.
+- **Shares code with:** the club Year in Review card (`/api/share/club-year?year=`, `src/lib/clubYear.ts`, `ClubYearCard` in `src/lib/shareCard.tsx`), shown through the same `ShareTop5` dialog from `/team` and `/year-in-review/[year]`. It totals every member's year (distance by sport, hours, climbing, race starts, busiest month), has no photos, and falls back to plain if the font or logo breaks the render.
 - **Does not hit:** the "Share site" dialog (`ShareSiteDialog.tsx`, `src/lib/shareSite.ts`), which shares only the site URL.
 
 ## Surfaces

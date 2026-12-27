@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -19,26 +17,7 @@ import {
 } from "@/lib/shareTop5";
 import { cardSafeName, initialsOf, type CardRow, type CombinedSection } from "@/lib/shareCard";
 import { renderCombinedCard, renderShareCard } from "@/lib/renderShareCard";
-
-const ASSET_TIMEOUT_MS = 4000;
-
-/** A file from /public, fetched from our own site, falling back to disk; null (with a log line) if both fail. */
-async function loadAsset(path: string, origin: string): Promise<ArrayBuffer | null> {
-  try {
-    const res = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(ASSET_TIMEOUT_MS) });
-    if (res.ok) return await res.arrayBuffer();
-    console.warn(`Share card: ${path} returned ${res.status} from ${origin}`);
-  } catch (error) {
-    console.warn(`Share card: couldn't fetch ${path} from ${origin}`, error);
-  }
-  try {
-    const bytes = await readFile(join(process.cwd(), "public", path));
-    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-  } catch (error) {
-    console.warn(`Share card: couldn't read ${path} from disk`, error);
-    return null;
-  }
-}
+import { loadAsset } from "@/lib/shareAssets";
 
 /** The single image with the top 5 for Run, Bike and Swim. */
 async function combinedCard({

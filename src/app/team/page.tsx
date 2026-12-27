@@ -9,6 +9,9 @@ import { TeamTrophyCup } from "@/components/BadgeArt";
 import { evaluateTeamTrophies, isAwardYear, TEAM_TROPHIES_START_YEAR } from "@/lib/teamTrophies";
 import { awardCurrentYearQuietly, getTeamAwards, loadTeamYearStats } from "@/lib/teamTrophiesDb";
 import { tierRank, type BadgeTier } from "@/lib/yearlyBadges";
+import ShareClubYear from "@/components/ShareClubYear";
+import { loadClubYearReview } from "@/lib/clubYearDb";
+import { publicSiteUrl } from "@/lib/requestOrigin";
 
 const TIER_LABEL: Record<BadgeTier, string> = { BRONZE: "Bronze", SILVER: "Silver", GOLD: "Gold" };
 const fmtDate = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -32,7 +35,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   // Viewing the page is also a chance to record anything the team has newly earned.
   after(() => awardCurrentYearQuietly());
 
-  const [stats, awards, myActivities] = await Promise.all([
+  const [stats, awards, myActivities, club, siteUrl] = await Promise.all([
     loadTeamYearStats(year),
     awardYear ? getTeamAwards([year]) : Promise.resolve([]),
     prisma.activity.count({
@@ -41,6 +44,8 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
         startDateLocal: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) },
       },
     }),
+    loadClubYearReview(year),
+    publicSiteUrl(),
   ]);
   const storedByKey = new Map(awards.map((a) => [a.key, a]));
   const trophies = evaluateTeamTrophies(stats);
@@ -85,6 +90,10 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
             {stats.recipients} {stats.recipients === 1 ? "member has" : "members have"} qualified so far.
           </p>
         )}
+
+        <div className="mb-4">
+          <ShareClubYear review={club} siteUrl={siteUrl} />
+        </div>
 
         <p className="mb-3 text-sm text-gray-500">
           {earnedCount} of {trophies.length} trophies {awardYear ? "earned" : "reached"} in {year}.

@@ -11,9 +11,13 @@ import { YEARLY_BADGE_LABELS } from "@/lib/yearlyBadges";
 import NavBar from "@/components/NavBar";
 import MonthlyBars from "@/components/MonthlyBars";
 import YearOverYearTable from "@/components/YearOverYearTable";
+import ShareClubYear from "@/components/ShareClubYear";
+import { loadClubYearReview } from "@/lib/clubYearDb";
+import { publicSiteUrl } from "@/lib/requestOrigin";
 
 const miles = (m: number) => Math.round(metersToMiles(m)).toLocaleString("en-US");
 const TIER_LABEL = { BRONZE: "Bronze", SILVER: "Silver", GOLD: "Gold" } as const;
+const CLUB_CARD_FIRST_YEAR = 2026;
 
 export default async function YearInReviewPage({
   params,
@@ -39,13 +43,15 @@ export default async function YearInReviewPage({
   const memberQuery = viewingOther ? `?member=${target.id}` : "";
 
   const bounds = { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) };
-  const [{ summary: s, finalized }, allSummaries, years, totals, yearlyBadges, achievements] = await Promise.all([
+  const [{ summary: s, finalized }, allSummaries, years, totals, yearlyBadges, achievements, club, siteUrl] = await Promise.all([
     getMemberYearSummary(target.id, year),
     getMemberYearSummaries(target.id),
     getMemberYears(target.id),
     clubYearTotals(year),
     prisma.userYearlyBadge.findMany({ where: { userId: target.id, year } }),
     prisma.userAchievement.findMany({ where: { userId: target.id, awardedAt: bounds }, orderBy: { awardedAt: "asc" } }),
+    year >= CLUB_CARD_FIRST_YEAR ? loadClubYearReview(year) : Promise.resolve(null),
+    publicSiteUrl(),
   ]);
 
   const standing = s.totalMeters > 0 ? rankInClub(totals, s.totalMeters) : null;
@@ -192,6 +198,18 @@ export default async function YearInReviewPage({
           <section className="mb-6">
             <h2 className="mb-3 text-lg font-semibold">Year over year</h2>
             <YearOverYearTable summaries={allSummaries} />
+          </section>
+        )}
+
+        {club && club.activities > 0 && (
+          <section className="mb-6 rounded-lg border bg-white p-4">
+            <h2 className="text-lg font-semibold">The whole club in {year}</h2>
+            <p className="mb-3 mt-1 text-sm text-gray-600">
+              {club.members.toLocaleString("en-US")} members covered{" "}
+              {Math.round(club.totalMiles).toLocaleString("en-US")} miles together
+              {club.inProgress ? " so far" : ""}. Share the club&apos;s year as one image.
+            </p>
+            <ShareClubYear review={club} siteUrl={siteUrl} />
           </section>
         )}
       </main>

@@ -169,3 +169,31 @@ describe("renderCombinedCard", () => {
     spy.mockRestore();
   });
 });
+
+describe("renderClubYearCard", () => {
+  it("draws the club year card as a PNG", async () => {
+    const { renderClubYearCard } = await import("../renderShareCard");
+    const { clubYearCardData, summarizeClubYear } = await import("../clubYear");
+    const review = summarizeClubYear(
+      [
+        {
+          userId: "u",
+          sportType: "Run",
+          distanceMeters: 10000,
+          movingTimeSeconds: 3000,
+          totalElevationGain: 50,
+          startDateLocal: new Date("2026-05-01T07:00:00Z"),
+        },
+      ],
+      { year: 2026, kudosGiven: 0, raceStarts: 0, now: new Date("2027-01-02T00:00:00Z") },
+    );
+    const { png, degraded } = await renderClubYearCard({
+      data: { ...clubYearCardData(review), totalMiles: "1,234,567" },
+      logo: null,
+      font: null,
+      siteHost: "club.example",
+    });
+    expect(degraded).toBeNull();
+    expect(new Uint8Array(png).slice(1, 4)).toEqual(new Uint8Array([0x50, 0x4e, 0x47]));
+  });
+});

@@ -4,8 +4,10 @@ import {
   CARD_FONT,
   CARD_HEIGHT,
   CARD_WIDTH,
+  ClubYearCard,
   CombinedCard,
   Top5Card,
+  type ClubYearCardData,
   type CardRow,
   type CombinedSection,
 } from "./shareCard";
@@ -115,6 +117,33 @@ export async function renderCombinedCard(input: CombinedRenderInput): Promise<Re
     } catch (error) {
       lastError = error;
       console.error(`Combined share card render failed (${degraded ?? "full"} version)`, error);
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+/** The club Year in Review card, falling back to the built-in font and no logo if either breaks the render. */
+export async function renderClubYearCard(input: {
+  data: ClubYearCardData;
+  logo: string | null;
+  font: ArrayBuffer | null;
+  siteHost: string;
+}): Promise<RenderedCard> {
+  const attempts: [RenderedCard["degraded"], typeof input][] = [
+    [null, input],
+    ["plain", { ...input, logo: null, font: null }],
+  ];
+  let lastError: unknown;
+  for (const [degraded, attempt] of attempts) {
+    try {
+      const png = await draw(
+        <ClubYearCard data={attempt.data} logo={attempt.logo} siteHost={attempt.siteHost} />,
+        attempt.font,
+      );
+      return { png, degraded };
+    } catch (error) {
+      lastError = error;
+      console.error(`Club year card render failed (${degraded ?? "full"} version)`, error);
     }
   }
   throw lastError instanceof Error ? lastError : new Error(String(lastError));

@@ -389,3 +389,192 @@ export function CombinedCard({
     </div>
   );
 }
+
+export interface ClubYearCardData {
+  title: string;
+  subtitle: string;
+  /** "48,213" */
+  totalMiles: string;
+  /** "That's 1.9 times around the Earth." */
+  earthLine: string;
+  sports: { label: string; value: string }[];
+  stats: { label: string; value: string; note?: string }[];
+  /** Miles per month, January first. */
+  monthlyMiles: number[];
+}
+
+const CHART_HEIGHT = 300;
+const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+
+/** The whole club's year on one card: a headline distance, the three disciplines, other totals and a month chart. */
+export function ClubYearCard({
+  data,
+  logo,
+  siteHost,
+}: {
+  data: ClubYearCardData;
+  logo: string | null;
+  siteHost: string;
+}) {
+  const peak = Math.max(...data.monthlyMiles, 1);
+  return (
+    <div
+      style={{
+        width: CARD_WIDTH,
+        height: CARD_HEIGHT,
+        display: "flex",
+        flexDirection: "column",
+        backgroundColor: "#EEF2FB",
+        fontFamily: CARD_FONT,
+        fontWeight: 700,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          backgroundColor: "#183A88",
+          padding: "0 40px",
+          height: 176,
+          flexShrink: 0,
+        }}
+      >
+        {logo ? (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 124,
+              height: 124,
+              borderRadius: 24,
+              backgroundColor: "#ffffff",
+              marginRight: 28,
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+            <img src={logo} width={110} height={110} />
+          </div>
+        ) : null}
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          <div style={{ display: "flex", fontSize: 24, color: "#DCE4F6", letterSpacing: 3 }}>LOUISVILLE LANDSHARKS</div>
+          <div style={{ display: "flex", fontSize: 56, color: "#ffffff" }}>{data.title}</div>
+          <div style={{ display: "flex", fontSize: 30, color: "#DCE4F6" }}>{data.subtitle}</div>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", padding: "28px 40px 0 40px", flex: 1 }}>
+        <div style={{ display: "flex", alignItems: "baseline" }}>
+          <div
+            style={{
+              display: "flex",
+              fontSize: data.totalMiles.length > 7 ? 118 : 150,
+              lineHeight: 1,
+              color: "#0D1F4A",
+              letterSpacing: -4,
+            }}
+          >
+            {data.totalMiles}
+          </div>
+          <div style={{ display: "flex", fontSize: 44, color: "#183A88", marginLeft: 20 }}>miles together</div>
+        </div>
+        <div style={{ display: "flex", fontSize: 32, color: "#1E47A3", marginTop: 8 }}>{data.earthLine}</div>
+
+        <div style={{ display: "flex", marginTop: 28 }}>
+          {data.sports.map((s, i) => (
+            <div
+              key={s.label}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                flex: 1,
+                padding: "18px 22px",
+                marginLeft: i === 0 ? 0 : 16,
+                borderRadius: 20,
+                backgroundColor: "#183A88",
+              }}
+            >
+              <div style={{ display: "flex", fontSize: 26, color: "#B8C8EC", letterSpacing: 2 }}>{s.label}</div>
+              <div style={{ display: "flex", fontSize: 50, color: "#ffffff" }}>{s.value}</div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", marginTop: 16, marginLeft: -8, marginRight: -8 }}>
+          {data.stats.map((s) => (
+            <div key={s.label} style={{ display: "flex", width: "33.333%", padding: 8 }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  flex: 1,
+                  height: 132,
+                  padding: "14px 20px",
+                  borderRadius: 18,
+                  backgroundColor: "#ffffff",
+                  border: "2px solid #B8C8EC",
+                }}
+              >
+                <div style={{ display: "flex", fontSize: 22, color: "#64748b" }}>{s.label}</div>
+                <div style={{ display: "flex", fontSize: 44, color: "#0D1F4A" }}>{s.value}</div>
+                {s.note ? <div style={{ display: "flex", fontSize: 20, color: "#1E47A3" }}>{s.note}</div> : null}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 22 }}>
+          <div style={{ display: "flex", fontSize: 26, color: "#122C68", marginBottom: 12 }}>Miles by month</div>
+          <div style={{ display: "flex", alignItems: "flex-end", height: CHART_HEIGHT }}>
+            {data.monthlyMiles.map((m, i) => (
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  flex: 1,
+                  marginLeft: i === 0 ? 0 : 10,
+                  height: Math.max(4, Math.round((m / peak) * CHART_HEIGHT)),
+                  borderRadius: 8,
+                  backgroundColor: m === peak ? "#1E47A3" : "#93ABE0",
+                }}
+              />
+            ))}
+          </div>
+          <div style={{ display: "flex", marginTop: 8 }}>
+            {MONTH_INITIALS.map((l, i) => (
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  flex: 1,
+                  justifyContent: "center",
+                  marginLeft: i === 0 ? 0 : 10,
+                  fontSize: 22,
+                  color: "#64748b",
+                }}
+              >
+                {l}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 40px",
+          height: 52,
+          flexShrink: 0,
+          fontSize: 24,
+          color: "#122C68",
+        }}
+      >
+        <div style={{ display: "flex" }}>Multisport Club</div>
+        <div style={{ display: "flex" }}>{siteHost}</div>
+      </div>
+    </div>
+  );
+}
