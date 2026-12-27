@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatElevation, formatHours } from "../format";
+import { formatElevation, formatHours, formatMemberSince, stravaAthleteUrl } from "../format";
 
 describe("formatHours", () => {
   it("shows one decimal under 100 hours", () => {
@@ -24,5 +24,19 @@ describe("formatElevation", () => {
     expect(formatElevation(0)).toBe("0 ft");
     expect(formatElevation(100)).toBe("328 ft");
     expect(formatElevation(39_000)).toBe("127,953 ft");
+  });
+});
+
+describe("formatMemberSince", () => {
+  it("shows the month and year the member joined", () => {
+    expect(formatMemberSince(new Date(Date.UTC(2026, 2, 14)))).toBe("Member since March 2026");
+    expect(formatMemberSince(new Date(Date.UTC(2025, 11, 31, 23, 59)))).toBe("Member since December 2025");
+  });
+});
+
+describe("stravaAthleteUrl", () => {
+  it("links to the athlete's Strava profile, including ids too big for a number", () => {
+    expect(stravaAthleteUrl(5000n)).toBe("https://www.strava.com/athletes/5000");
+    expect(stravaAthleteUrl(9007199254740993n)).toBe("https://www.strava.com/athletes/9007199254740993");
   });
 });

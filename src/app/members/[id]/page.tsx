@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { notFound, redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { formatDistance, formatDuration, formatElevation } from "@/lib/format";
+import { formatDistance, formatDuration, formatElevation, formatMemberSince, stravaAthleteUrl } from "@/lib/format";
 import { categorizeSport, type SportCategory } from "@/lib/sport";
 import KudosButton from "@/components/KudosButton";
 import BadgeShelf from "@/components/BadgeShelf";
@@ -102,9 +102,18 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-xl font-bold sm:text-2xl">{memberName}</h1>
             {member.city && <p className="text-sm text-gray-500">{member.city}</p>}
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-strava-50 px-2 py-1 text-xs font-medium text-strava-700">
-              Connected via Strava
-            </span>
+            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              <span className="text-gray-500">{formatMemberSince(member.createdAt)}</span>
+              <a
+                href={stravaAthleteUrl(member.stravaAthleteId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-strava-700 underline-offset-2 hover:underline"
+              >
+                View on Strava
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
           </div>
         </div>
 

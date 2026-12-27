@@ -52,3 +52,13 @@ export function formatRaceDate(date: Date): string {
     timeZone: "UTC",
   });
 }
+
+/** "Member since March 2026", from the date a member first connected. */
+export function formatMemberSince(joined: Date): string {
+  return `Member since ${joined.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}`;
+}
+
+/** The member's public profile on Strava. */
+export function stravaAthleteUrl(stravaAthleteId: bigint | number | string): string {
+  return `https://www.strava.com/athletes/${stravaAthleteId}`;
+}
