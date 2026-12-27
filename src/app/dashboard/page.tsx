@@ -163,7 +163,7 @@ export default async function DashboardPage({
                   key={r.key}
                   href={`/dashboard?range=${r.key}&sport=${sport}${byParam}`}
                   className={`rounded-full border px-3 py-2 text-center sm:py-1 ${
-                    range === r.key ? "border-orange-600 bg-orange-600 text-white" : "border-gray-300 text-gray-600"
+                    range === r.key ? "border-shark-700 bg-shark-700 text-white" : "border-gray-300 text-gray-600"
                   }`}
                 >
                   {r.label}
@@ -204,7 +204,7 @@ export default async function DashboardPage({
                   key={y}
                   href={`/dashboard?range=${y}&sport=${sport}${byParam}`}
                   className={`rounded-full border px-3 py-1 ${
-                    range === String(y) ? "border-orange-600 bg-orange-600 text-white" : "border-gray-300 text-gray-600"
+                    range === String(y) ? "border-shark-700 bg-shark-700 text-white" : "border-gray-300 text-gray-600"
                   }`}
                 >
                   {y}
@@ -217,7 +217,7 @@ export default async function DashboardPage({
         {new Date().getMonth() === 11 && (
           <Link
             href={`/year-in-review/${currentYear}`}
-            className="mb-4 block rounded-lg border border-orange-600 bg-orange-600 p-4 text-center font-medium text-white"
+            className="mb-4 block rounded-lg border border-brand-600 bg-brand-600 p-4 text-center font-medium text-white"
           >
             Your {currentYear} year in review is ready &rarr;
           </Link>
@@ -225,34 +225,34 @@ export default async function DashboardPage({
 
         <Link
           href="/team"
-          className="mb-4 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-orange-200 bg-white px-4 py-2 text-sm font-medium text-orange-800"
+          className="mb-4 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-shark-200 bg-white px-4 py-2 text-sm font-medium text-shark-800"
         >
           <span>Team Landshark trophies: see how the club is doing this year</span>
           <span aria-hidden="true">&rarr;</span>
         </Link>
 
-        <section className="mb-6 rounded-lg border border-orange-200 bg-orange-50 p-3 sm:mb-8 sm:p-6">
-          <p className="mb-3 text-sm font-medium text-orange-800">Team Landshark — {label}</p>
+        <section className="mb-6 rounded-lg border border-shark-200 bg-shark-50 p-3 sm:mb-8 sm:p-6">
+          <p className="mb-3 text-sm font-medium text-shark-800">Team Landshark — {label}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
             <div className="col-span-2 sm:col-span-1">
-              <p className="text-2xl font-bold text-orange-900">{formatDistance(teamDistanceMeters)}</p>
-              <p className="text-xs text-orange-700">total distance</p>
+              <p className="text-2xl font-bold font-display tabular-nums text-shark-900">{formatDistance(teamDistanceMeters)}</p>
+              <p className="text-xs text-shark-700">total distance</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-orange-900">{teamActivityCount}</p>
-              <p className="text-xs text-orange-700">activities</p>
+              <p className="text-2xl font-bold font-display tabular-nums text-shark-900">{teamActivityCount}</p>
+              <p className="text-xs text-shark-700">activities</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-orange-900">{teamParticipantCount}</p>
-              <p className="text-xs text-orange-700">members active</p>
+              <p className="text-2xl font-bold font-display tabular-nums text-shark-900">{teamParticipantCount}</p>
+              <p className="text-xs text-shark-700">members active</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-orange-900">{formatElevation(teamElevationMeters)}</p>
-              <p className="text-xs text-orange-700">total elevation</p>
+              <p className="text-2xl font-bold font-display tabular-nums text-shark-900">{formatElevation(teamElevationMeters)}</p>
+              <p className="text-xs text-shark-700">total elevation</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-orange-900">{formatHours(teamMovingSeconds)}</p>
-              <p className="text-xs text-orange-700">total hours</p>
+              <p className="text-2xl font-bold font-display tabular-nums text-shark-900">{formatHours(teamMovingSeconds)}</p>
+              <p className="text-xs text-shark-700">total hours</p>
             </div>
           </div>
         </section>
@@ -266,7 +266,7 @@ export default async function DashboardPage({
                   key={t.key}
                   href={`/dashboard?range=${range}&sport=${t.key}${t.key === "run" || t.key === "ride" ? byParam : ""}&offset=${offset}`}
                   className={`rounded-full border px-3 py-1 ${
-                    sport === t.key ? "border-orange-600 bg-orange-600 text-white" : "border-gray-300 text-gray-600"
+                    sport === t.key ? "border-shark-700 bg-shark-700 text-white" : "border-gray-300 text-gray-600"
                   }`}
                 >
                   {t.label}
@@ -307,7 +307,7 @@ export default async function DashboardPage({
                       href={o.href}
                       className={`rounded-full border px-3 py-1 ${
                         (o.key === "elevation") === rankByElevation
-                          ? "border-orange-600 bg-orange-600 text-white"
+                          ? "border-shark-700 bg-shark-700 text-white"
                           : "border-gray-300 text-gray-600"
                       }`}
                     >
@@ -330,7 +330,7 @@ export default async function DashboardPage({
             {leaderboard.length === 0 && <li className="p-4 text-sm text-gray-500">No activity yet for {label}.</li>}
             {leaderboard.map((entry, i) => (
               <li key={entry.userId} className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
-                <span className="w-5 shrink-0 text-center font-semibold text-gray-400 sm:w-6">{i + 1}</span>
+                <span className="w-6 shrink-0 text-center font-display text-lg font-bold tabular-nums text-shark-700 sm:w-7">{i + 1}</span>
                 {entry.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={entry.image} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
@@ -348,7 +348,7 @@ export default async function DashboardPage({
                   )}
                 </div>
                 <span className="hidden shrink-0 text-sm text-gray-500 sm:inline">{entry.count} activities</span>
-                <span className="w-24 shrink-0 whitespace-nowrap text-right text-sm font-semibold sm:text-base">
+                <span className="w-24 shrink-0 whitespace-nowrap text-right font-display text-base font-semibold tabular-nums sm:text-lg">
                   {rankByElevation ? formatElevation(entry.elevationMeters) : formatDistance(entry.distanceMeters)}
                 </span>
               </li>

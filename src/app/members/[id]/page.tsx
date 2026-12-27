@@ -102,7 +102,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-xl font-bold sm:text-2xl">{memberName}</h1>
             {member.city && <p className="text-sm text-gray-500">{member.city}</p>}
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-1 text-xs font-medium text-orange-700">
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-strava-50 px-2 py-1 text-xs font-medium text-strava-700">
               Connected via Strava
             </span>
           </div>
@@ -111,19 +111,19 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-lg border bg-white p-4">
             <p className="text-xs text-gray-500">This Week</p>
-            <p className="text-xl font-bold sm:text-2xl">{formatDistance(weekDistance)}</p>
+            <p className="text-xl font-bold font-display tabular-nums sm:text-2xl">{formatDistance(weekDistance)}</p>
           </div>
           <div className="rounded-lg border bg-white p-4">
             <p className="text-xs text-gray-500">This Month</p>
-            <p className="text-xl font-bold sm:text-2xl">{formatDistance(monthDistance)}</p>
+            <p className="text-xl font-bold font-display tabular-nums sm:text-2xl">{formatDistance(monthDistance)}</p>
           </div>
           <div className="rounded-lg border bg-white p-4">
             <p className="text-xs text-gray-500">All Time</p>
-            <p className="text-xl font-bold sm:text-2xl">{formatDistance(allTimeDistance)}</p>
+            <p className="text-xl font-bold font-display tabular-nums sm:text-2xl">{formatDistance(allTimeDistance)}</p>
           </div>
           <div className="rounded-lg border bg-white p-4">
             <p className="text-xs text-gray-500">Kudos Received</p>
-            <p className="text-xl font-bold sm:text-2xl">{kudosReceived}</p>
+            <p className="text-xl font-bold font-display tabular-nums sm:text-2xl">{kudosReceived}</p>
           </div>
         </div>
 
@@ -132,15 +132,15 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="col-span-2 rounded-lg border bg-white p-4 sm:col-span-1">
               <p className="text-xs text-gray-500">Total</p>
-              <p className="text-xl font-bold sm:text-2xl">{formatElevation(totalElevation)}</p>
+              <p className="text-xl font-bold font-display tabular-nums sm:text-2xl">{formatElevation(totalElevation)}</p>
             </div>
             <div className="rounded-lg border bg-white p-4">
               <p className="text-xs text-gray-500">Bike</p>
-              <p className="text-xl font-bold sm:text-2xl">{formatElevation(bikeElevation)}</p>
+              <p className="text-xl font-bold font-display tabular-nums sm:text-2xl">{formatElevation(bikeElevation)}</p>
             </div>
             <div className="rounded-lg border bg-white p-4">
               <p className="text-xs text-gray-500">Run</p>
-              <p className="text-xl font-bold sm:text-2xl">{formatElevation(runElevation)}</p>
+              <p className="text-xl font-bold font-display tabular-nums sm:text-2xl">{formatElevation(runElevation)}</p>
             </div>
           </div>
         </section>
@@ -156,7 +156,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
                 </div>
                 <div className="h-2 rounded-full bg-gray-100">
                   <div
-                    className="h-2 rounded-full bg-orange-500"
+                    className="h-2 rounded-full bg-shark-600"
                     style={{ width: `${(sportDistances[cat] / maxSportDistance) * 100}%` }}
                   />
                 </div>
@@ -171,7 +171,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
               <h2 className="text-lg font-semibold">Year over year</h2>
               <Link
                 href={`/year-in-review/${yearSummaries[yearSummaries.length - 1].year}${id === currentUserId ? "" : `?member=${id}`}`}
-                className="text-sm font-medium text-orange-700"
+                className="text-sm font-medium text-shark-700"
               >
                 Year in review &rarr;
               </Link>

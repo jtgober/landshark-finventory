@@ -110,7 +110,7 @@ export default function ShareSiteDialog({
           <button
             type="button"
             onClick={copyLink}
-            className={`min-h-11 rounded-full border border-orange-600 bg-orange-600 px-4 py-2 text-sm font-medium text-white ${
+            className={`min-h-11 rounded-full border border-brand-600 bg-brand-600 px-4 py-2 text-sm font-medium text-white ${
               canShare ? "" : "col-span-2"
             }`}
           >
@@ -120,7 +120,7 @@ export default function ShareSiteDialog({
             <button
               type="button"
               onClick={shareLink}
-              className="min-h-11 rounded-full border border-orange-600 px-4 py-2 text-sm font-medium text-orange-700"
+              className="min-h-11 rounded-full border border-shark-600 px-4 py-2 text-sm font-medium text-shark-700"
             >
               Share...
             </button>
@@ -141,7 +141,7 @@ export default function ShareSiteDialog({
                 <button
                   type="button"
                   onClick={installNow}
-                  className="mb-3 min-h-11 w-full rounded-full border border-orange-600 px-4 py-2 text-sm font-medium text-orange-700"
+                  className="mb-3 min-h-11 w-full rounded-full border border-shark-600 px-4 py-2 text-sm font-medium text-shark-700"
                 >
                   Install app on this device
                 </button>

@@ -49,11 +49,7 @@ export default function MobileNav({ isAdmin, userId }: { isAdmin: boolean; userI
 
   const desktopClass = (href: string) =>
     `text-sm hover:text-gray-900 ${
-      href === "/admin"
-        ? "font-medium text-orange-700 hover:text-orange-900"
-        : isActive(href)
-          ? "font-medium text-gray-900"
-          : "text-gray-600"
+      isActive(href) ? "font-medium text-gray-900" : "text-gray-600"
     }`;
 
   return (
@@ -91,7 +87,7 @@ export default function MobileNav({ isAdmin, userId }: { isAdmin: boolean; userI
               <button
                 type="button"
                 onClick={installNow}
-                className="text-sm font-medium text-orange-700 hover:text-orange-900"
+                className="text-sm font-medium text-shark-700 hover:text-shark-900"
               >
                 Install app
               </button>
@@ -134,10 +130,8 @@ export default function MobileNav({ isAdmin, userId }: { isAdmin: boolean; userI
                       href={l.href}
                       onClick={() => setOpenForPath(null)}
                       className={`flex min-h-12 items-center rounded-md px-3 text-base ${
-                        l.href === "/admin"
-                          ? "font-medium text-orange-700"
-                          : isActive(l.href)
-                            ? "bg-orange-50 font-medium text-orange-800"
+                        isActive(l.href)
+                            ? "bg-shark-50 font-medium text-shark-800"
                             : "text-gray-800"
                       }`}
                     >
@@ -159,7 +153,7 @@ export default function MobileNav({ isAdmin, userId }: { isAdmin: boolean; userI
                     <button
                       type="button"
                       onClick={installNow}
-                      className="flex min-h-12 w-full items-center rounded-md px-3 text-left text-base font-medium text-orange-700"
+                      className="flex min-h-12 w-full items-center rounded-md px-3 text-left text-base font-medium text-shark-700"
                     >
                       Install app
                     </button>

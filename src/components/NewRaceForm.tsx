@@ -99,7 +99,7 @@ export default function NewRaceForm() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-full bg-orange-600 px-6 py-3 font-semibold text-white disabled:opacity-50"
+            className="w-full rounded-full bg-brand-600 px-6 py-3 font-semibold text-white disabled:opacity-50"
           >
             {submitting ? "Adding..." : "Add Race"}
           </button>

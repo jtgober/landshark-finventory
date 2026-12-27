@@ -41,7 +41,7 @@ const SPORT_TYPES: SportBadgeType[] = ["RIDE", "RUN", "SWIM"];
 function ProgressBar({ value }: { value: number }) {
   return (
     <div className="h-2 rounded-full bg-gray-100">
-      <div className="h-2 rounded-full bg-orange-500" style={{ width: `${Math.round(value * 100)}%` }} />
+      <div className="h-2 rounded-full bg-shark-600" style={{ width: `${Math.round(value * 100)}%` }} />
     </div>
   );
 }
@@ -91,7 +91,7 @@ export default function BadgeShelf({
     <section className="mb-6">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Trophies</h2>
-        <Link href={`/members/${memberId}/trophy-case`} className="text-sm font-medium text-orange-700">
+        <Link href={`/members/${memberId}/trophy-case`} className="text-sm font-medium text-shark-700">
           Trophy case &rarr;
         </Link>
       </div>

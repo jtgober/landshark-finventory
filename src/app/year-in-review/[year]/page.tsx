@@ -67,7 +67,7 @@ export default async function YearInReviewPage({
         </Link>
 
         {viewingOther && (
-          <p className="mb-3 rounded-lg border border-orange-200 bg-orange-50 p-3 text-sm text-orange-900">
+          <p className="mb-3 rounded-lg border border-shark-200 bg-shark-50 p-3 text-sm text-shark-900">
             Admin view: {targetName}&apos;s {year}.
           </p>
         )}
@@ -77,23 +77,23 @@ export default async function YearInReviewPage({
             <Link
               key={y}
               href={`/year-in-review/${y}${memberQuery}`}
-              className={`rounded-full border px-3 py-1 ${y === year ? "border-orange-600 bg-orange-600 text-white" : "border-gray-300 text-gray-600"}`}
+              className={`rounded-full border px-3 py-1 ${y === year ? "border-shark-700 bg-shark-700 text-white" : "border-gray-300 text-gray-600"}`}
             >
               {y}
             </Link>
           ))}
         </div>
 
-        <section className="mb-6 rounded-lg border border-orange-200 bg-orange-50 p-4 sm:p-6">
-          <p className="text-sm font-medium text-orange-800">
+        <section className="mb-6 rounded-lg border border-shark-200 bg-shark-50 p-4 sm:p-6">
+          <p className="text-sm font-medium text-shark-800">
             {targetName} &middot; {year} in review
           </p>
-          <p className="mt-1 text-4xl font-bold text-orange-900">{miles(s.totalMeters)} mi</p>
-          <p className="mt-1 text-sm text-orange-800">
+          <p className="mt-1 text-4xl font-bold font-display tabular-nums text-shark-900">{miles(s.totalMeters)} mi</p>
+          <p className="mt-1 text-sm text-shark-800">
             {s.activityCount} activities &middot; {formatDuration(s.movingSeconds)} moving &middot; {formatElevation(s.elevationMeters)} climbed
           </p>
           {!finalized && (
-            <p className="mt-2 text-xs text-orange-700">
+            <p className="mt-2 text-xs text-shark-700">
               {year === currentYear ? "Year in progress: these numbers are still growing." : "Live numbers: not finalized yet."}
             </p>
           )}
@@ -113,7 +113,7 @@ export default async function YearInReviewPage({
                       <span className="text-gray-500">{miles(sp.meters)} mi</span>
                     </div>
                     <div className="h-2 rounded-full bg-gray-100">
-                      <div className="h-2 rounded-full bg-orange-500" style={{ width: `${(sp.meters / maxSport) * 100}%` }} />
+                      <div className="h-2 rounded-full bg-shark-600" style={{ width: `${(sp.meters / maxSport) * 100}%` }} />
                     </div>
                   </div>
                 ))}
@@ -130,28 +130,28 @@ export default async function YearInReviewPage({
             <section className="mb-6 grid grid-cols-2 gap-3">
               <div className="rounded-lg border bg-white p-4">
                 <p className="text-xs text-gray-500">Longest effort</p>
-                <p className="text-xl font-bold">{miles(s.longestActivityMeters)} mi</p>
+                <p className="text-xl font-bold font-display tabular-nums">{miles(s.longestActivityMeters)} mi</p>
               </div>
               <div className="rounded-lg border bg-white p-4">
                 <p className="text-xs text-gray-500">Best streak</p>
-                <p className="text-xl font-bold">{s.bestDayStreak} days</p>
+                <p className="text-xl font-bold font-display tabular-nums">{s.bestDayStreak} days</p>
                 <p className="text-xs text-gray-500">{s.bestWeekStreak} weeks in a row</p>
               </div>
               <div className="rounded-lg border bg-white p-4">
                 <p className="text-xs text-gray-500">Kudos received</p>
-                <p className="text-xl font-bold">{s.kudosReceived}</p>
+                <p className="text-xl font-bold font-display tabular-nums">{s.kudosReceived}</p>
                 <p className="text-xs text-gray-500">{s.kudosGiven} given</p>
               </div>
               <div className="rounded-lg border bg-white p-4">
                 <p className="text-xs text-gray-500">Races entered</p>
-                <p className="text-xl font-bold">{s.racesEntered}</p>
+                <p className="text-xl font-bold font-display tabular-nums">{s.racesEntered}</p>
               </div>
             </section>
 
             {standing && standing.of > 1 && (
               <section className="mb-6 rounded-lg border bg-white p-4">
                 <p className="text-xs text-gray-500">Club standing by distance</p>
-                <p className="text-xl font-bold">
+                <p className="text-xl font-bold font-display tabular-nums">
                   #{standing.rank} of {standing.of}
                 </p>
                 <p className="text-sm text-gray-500">Top {standing.topPercent}% of active members</p>
@@ -175,7 +175,7 @@ export default async function YearInReviewPage({
               )}
               <ul className="flex flex-wrap gap-2">
                 {achievements.map((a) => (
-                  <li key={a.key} className="rounded-full border border-orange-300 bg-orange-50 px-3 py-1 text-sm text-orange-900">
+                  <li key={a.key} className="rounded-full border border-shark-300 bg-shark-50 px-3 py-1 text-sm text-shark-900">
                     {ACHIEVEMENTS_BY_KEY.get(a.key)?.name ?? a.key}
                   </li>
                 ))}

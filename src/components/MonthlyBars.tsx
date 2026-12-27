@@ -30,7 +30,7 @@ export default function MonthlyBars({
                 {format(m)}
               </span>
             )}
-            <div className="w-full rounded-t-[4px] bg-orange-500" style={{ height: max > 0 ? `${(m / max) * 100}%` : 0, minHeight: m > 0 ? 2 : 0 }} />
+            <div className="w-full rounded-t-[4px] bg-shark-600" style={{ height: max > 0 ? `${(m / max) * 100}%` : 0, minHeight: m > 0 ? 2 : 0 }} />
           </div>
         ))}
       </div>

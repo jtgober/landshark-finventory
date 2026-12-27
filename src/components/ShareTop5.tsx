@@ -120,7 +120,7 @@ export default function ShareTop5({
       <button
         type="button"
         onClick={openDialog}
-        className="min-h-11 rounded-full border border-orange-600 px-4 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50"
+        className="min-h-11 rounded-full border border-shark-600 px-4 py-2 text-sm font-medium text-shark-700 hover:bg-shark-50"
       >
         {buttonLabel}
       </button>
@@ -141,7 +141,7 @@ export default function ShareTop5({
           </div>
 
           {open && (
-            <div className="mb-3 overflow-hidden rounded-lg border bg-orange-50">
+            <div className="mb-3 overflow-hidden rounded-lg border bg-shark-50">
               {!image && !imageError && <p className="p-6 text-center text-sm text-gray-500">Making your image...</p>}
               {imageError && (
                 <div className="p-4 text-center text-sm text-red-700">
@@ -178,7 +178,7 @@ export default function ShareTop5({
             <button
               type="button"
               onClick={copyCaption}
-              className={`${buttonClass} border-orange-600 bg-orange-600 text-white`}
+              className={`${buttonClass} border-brand-600 bg-brand-600 text-white`}
             >
               Copy caption
             </button>
@@ -186,7 +186,7 @@ export default function ShareTop5({
               <a
                 href={image.url}
                 download={filename}
-                className={`${buttonClass} flex items-center justify-center border-orange-600 text-orange-700`}
+                className={`${buttonClass} flex items-center justify-center border-shark-600 text-shark-700`}
               >
                 Save image
               </a>

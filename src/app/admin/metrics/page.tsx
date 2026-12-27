@@ -80,7 +80,7 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
         <h1 className="mb-4 text-2xl font-bold">Club metrics</h1>
         <div className="mb-6 flex flex-wrap gap-2 text-sm">
           {years.map((y) => (
-            <Link key={y} href={`/admin/metrics?year=${y}`} className={`rounded-full border px-3 py-1 ${y === year ? "border-orange-600 bg-orange-600 text-white" : "border-gray-300 text-gray-600"}`}>
+            <Link key={y} href={`/admin/metrics?year=${y}`} className={`rounded-full border px-3 py-1 ${y === year ? "border-shark-700 bg-shark-700 text-white" : "border-gray-300 text-gray-600"}`}>
               {y}
             </Link>
           ))}
@@ -124,7 +124,7 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
                   <span className="text-gray-500">{mi(meters)} mi</span>
                 </div>
                 <div className="h-2 rounded-full bg-gray-100">
-                  <div className="h-2 rounded-full bg-orange-500" style={{ width: `${(meters / Math.max(m.sportMeters.ride, m.sportMeters.run, m.sportMeters.swim, 1)) * 100}%` }} />
+                  <div className="h-2 rounded-full bg-shark-600" style={{ width: `${(meters / Math.max(m.sportMeters.ride, m.sportMeters.run, m.sportMeters.swim, 1)) * 100}%` }} />
                 </div>
               </div>
             ))}
@@ -251,17 +251,17 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
           <h2 className="mb-3 text-lg font-semibold">Export ({year})</h2>
           <a
             href={`/api/admin/export/monthly?year=${year}`}
-            className="mb-3 block rounded-lg border-2 border-orange-600 bg-orange-50 px-4 py-3 hover:bg-orange-100"
+            className="mb-3 block rounded-lg border-2 border-shark-600 bg-shark-50 px-4 py-3 hover:bg-shark-100"
           >
-            <span className="block text-sm font-semibold text-orange-800">Monthly totals, January to December (Excel)</span>
-            <span className="block text-xs text-orange-700">
+            <span className="block text-sm font-semibold text-shark-800">Monthly totals, January to December (Excel)</span>
+            <span className="block text-xs text-shark-700">
               One .xlsx workbook for {year}: club totals by month, each member by month, and the Total row.
             </span>
           </a>
           <p className="mb-3 text-sm text-gray-500">CSV files that open directly in Excel or Google Sheets. Contains member names, so handle accordingly.</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {([["members", "Members: yearly summary"], ["activities", "Activities: every activity"], ["races", "Races: ranked by popularity"], ["race-signups", "Race signups: one row per member"]] as const).map(([type, label]) => (
-              <a key={type} href={`/api/admin/export?type=${type}&year=${year}`} className="flex min-h-11 items-center rounded-lg border bg-white px-4 py-2 text-sm font-medium text-orange-700 hover:bg-gray-50">
+              <a key={type} href={`/api/admin/export?type=${type}&year=${year}`} className="flex min-h-11 items-center rounded-lg border bg-white px-4 py-2 text-sm font-medium text-shark-700 hover:bg-gray-50">
                 {label}
               </a>
             ))}

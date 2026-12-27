@@ -122,7 +122,7 @@ export default async function MemberBadgesPage({ params }: { params: Promise<{ i
                         </div>
                         <div className="h-2 rounded-full bg-gray-100">
                           <div
-                            className="h-2 rounded-full bg-orange-500"
+                            className="h-2 rounded-full bg-shark-600"
                             style={{ width: `${Math.round(Math.min(1, stats[next.metric] / next.threshold) * 100)}%` }}
                           />
                         </div>
@@ -206,7 +206,7 @@ export default async function MemberBadgesPage({ params }: { params: Promise<{ i
         <p className="mb-4 text-sm text-gray-500">
           Club-wide goals we earn together. Log an activity in a year ({TEAM_TROPHIES_START_YEAR} and later) and you
           share every trophy the team earns that year.{" "}
-          <Link href="/team" className="font-medium text-orange-700">
+          <Link href="/team" className="font-medium text-shark-700">
             See the team&apos;s progress &rarr;
           </Link>
         </p>

@@ -27,7 +27,7 @@ export default function AdminToggle({ userId, initialIsAdmin }: { userId: string
         onClick={toggle}
         disabled={isPending}
         className={`min-h-11 whitespace-nowrap rounded-full border px-3 py-2 text-sm transition-colors disabled:opacity-50 ${
-          isAdmin ? "border-orange-600 bg-orange-600 text-white" : "border-gray-300 text-gray-600"
+          isAdmin ? "border-shark-700 bg-shark-700 text-white" : "border-gray-300 text-gray-600"
         }`}
       >
         {isAdmin ? "Admin" : "Make admin"}

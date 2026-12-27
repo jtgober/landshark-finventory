@@ -131,7 +131,7 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
           href={`https://www.strava.com/activities/${activity.stravaActivityId.toString()}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sm font-medium text-orange-700"
+          className="text-sm font-medium text-shark-700"
         >
           View on Strava &rarr;
         </a>

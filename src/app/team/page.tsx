@@ -62,7 +62,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
               key={y}
               href={`/team?year=${y}`}
               className={`rounded-full border px-3 py-1 ${
-                y === year ? "border-orange-600 bg-orange-600 text-white" : "border-gray-300 text-gray-600"
+                y === year ? "border-shark-700 bg-shark-700 text-white" : "border-gray-300 text-gray-600"
               }`}
             >
               {y}
@@ -76,7 +76,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
             {` ${year} `}would have scored so far.
           </p>
         ) : (
-          <p className="mb-4 rounded-lg border border-orange-200 bg-orange-50 p-3 text-sm text-orange-900">
+          <p className="mb-4 rounded-lg border border-shark-200 bg-shark-50 p-3 text-sm text-shark-900">
             {myActivities > 0
               ? `You're on the ${year} team: you've logged ${myActivities} ${myActivities === 1 ? "activity" : "activities"}, so you get every trophy the team earns.`
               : `Log an activity in ${year} to be on the team and receive its trophies.`}{" "}
@@ -116,7 +116,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
                       </div>
                       <div className="mt-1 h-2 rounded-full bg-gray-100">
                         <div
-                          className="h-2 rounded-full bg-orange-500"
+                          className="h-2 rounded-full bg-shark-600"
                           style={{
                             width: `${Math.round((nextTarget ? Math.min(1, p.value / nextTarget) : 1) * 100)}%`,
                           }}

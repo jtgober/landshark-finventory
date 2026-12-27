@@ -46,7 +46,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ id:
                 href={race.raceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm font-medium text-orange-700"
+                className="text-sm font-medium text-shark-700"
               >
                 Official race page &rarr;
               </a>
