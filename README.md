@@ -200,16 +200,17 @@ script runs `scripts/migrate-on-deploy.mjs`, which runs `prisma migrate deploy` 
   local database, and commit the new folder with the code that uses it. Don't use `prisma db push` on production.
 - **Pooled connections:** if `DATABASE_URL` goes through a connection pooler (Neon's `-pooler` host, Supabase port
   6543), also set `DIRECT_URL` in Vercel to the direct connection; migrations use it.
-- **Baseline:** `0_init` is the schema as it was when migrations started. A database created before then (production)
-  must be marked as already having it, once:
+- **Baseline:** `0_init` is the schema as it was when migrations started. Production was created before then with
+  `db push`, so its first production deploy finds tables but no migration history (Prisma error P3005). The script
+  then checks production matches `0_init` exactly and, only if it does, records `0_init` as already applied (no table
+  changes) and carries on. If production differs, the deploy stops, prints the difference as SQL, and the site stays
+  on the last version. This automatic step only runs while `0_init` is the only migration. To do it by hand instead,
+  with `DATABASE_URL` set to production:
 
   ```bash
   npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
   npx prisma migrate resolve --applied 0_init
   ```
-
-  The first command checks the database matches the schema (exit code 0, "No difference detected"); only then run the
-  second. Until the baseline is marked, production deploys stop with error P3005 and the site stays on the last version.
 
 ## Notes on scale
 
