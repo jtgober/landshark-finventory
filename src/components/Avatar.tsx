@@ -1,8 +1,10 @@
+import { isSafeAvatarUrl } from "@/lib/avatarUrl";
 import { initials } from "@/lib/initials";
 
 /** A member's Strava photo, or their initials on club blue when they haven't set one. Decorative: the name is always shown next to it. */
 export default function Avatar({ name, image, className }: { name: string; image: string | null; className: string }) {
-  if (image) {
+  // Strava gives members without a photo a placeholder path ("avatar/athlete/large.png"), not a real image address.
+  if (isSafeAvatarUrl(image)) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={image} alt="" className={`shrink-0 rounded-full object-cover ${className}`} />;
   }

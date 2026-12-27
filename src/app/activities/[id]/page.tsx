@@ -14,6 +14,7 @@ import {
 import { categorizeSport, sportTypeLabel } from "@/lib/sport";
 import KudosButton from "@/components/KudosButton";
 import NavBar from "@/components/NavBar";
+import Avatar from "@/components/Avatar";
 
 export default async function ActivityDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
@@ -48,14 +49,7 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
         </Link>
 
         <div className="mb-4 flex items-center gap-3">
-          {activity.user.profileImageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={activity.user.profileImageUrl}
-              alt=""
-              className="h-10 w-10 shrink-0 rounded-full object-cover"
-            />
-          )}
+          <Avatar name={memberName} image={activity.user.profileImageUrl} className="h-10 w-10 text-sm" />
           <div className="min-w-0">
             <Link href={`/members/${activity.userId}`} className="truncate font-medium hover:underline">
               {memberName}
@@ -115,10 +109,7 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
                 const giverName = `${k.giver.firstName ?? ""} ${k.giver.lastName ?? ""}`.trim() || "Club Member";
                 return (
                   <li key={k.id} className="flex items-center gap-2">
-                    {k.giver.profileImageUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={k.giver.profileImageUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
-                    )}
+                    <Avatar name={giverName} image={k.giver.profileImageUrl} className="h-8 w-8 text-xs" />
                     <span className="text-sm">{giverName}</span>
                   </li>
                 );

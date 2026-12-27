@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatRaceDate } from "@/lib/format";
 import NavBar from "@/components/NavBar";
+import Avatar from "@/components/Avatar";
 import RaceSignupButton from "@/components/RaceSignupButton";
 
 export default async function RaceDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -67,14 +68,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ id:
                 return (
                   <li key={signup.id}>
                     <Link href={`/members/${signup.userId}`} className="flex items-center gap-3 p-3 hover:bg-gray-50 sm:p-4">
-                      {signup.user.profileImageUrl && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={signup.user.profileImageUrl}
-                          alt=""
-                          className="h-10 w-10 shrink-0 rounded-full object-cover"
-                        />
-                      )}
+                      <Avatar name={name} image={signup.user.profileImageUrl} className="h-10 w-10 text-sm" />
                       <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
                     </Link>
                   </li>

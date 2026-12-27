@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import NavBar from "@/components/NavBar";
+import Avatar from "@/components/Avatar";
 import { canReadActivities } from "@/lib/stravaScope";
 
 const CLUB_TIME_ZONE = "America/Kentucky/Louisville";
@@ -102,10 +103,7 @@ export default async function AdminActivityLogPage() {
             const name = `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || "Club Member";
             return (
               <li key={u.id} className="flex items-center gap-3 p-3 sm:p-4">
-                {u.profileImageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={u.profileImageUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-                )}
+                <Avatar name={name} image={u.profileImageUrl} className="h-10 w-10 text-sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate">
                     <Link href={`/members/${u.id}`} className="font-medium hover:underline">
