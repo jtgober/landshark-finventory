@@ -12,6 +12,8 @@ import NavBar from "@/components/NavBar";
 import MonthlyBars from "@/components/MonthlyBars";
 import YearOverYearTable from "@/components/YearOverYearTable";
 import ShareClubYear from "@/components/ShareClubYear";
+import ClubChartGif from "@/components/ClubChartGif";
+import { loadClubCharts } from "@/lib/clubChartsDb";
 import { loadClubYearReview } from "@/lib/clubYearDb";
 import { publicSiteUrl } from "@/lib/requestOrigin";
 
@@ -53,6 +55,7 @@ export default async function YearInReviewPage({
     year >= CLUB_CARD_FIRST_YEAR ? loadClubYearReview(year) : Promise.resolve(null),
     publicSiteUrl(),
   ]);
+  const charts = club && club.activities > 0 ? await loadClubCharts(year) : null;
 
   const standing = s.totalMeters > 0 ? rankInClub(totals, s.totalMeters) : null;
   const switcherYears = [...new Set([...years, currentYear])].sort((a, b) => b - a);
@@ -210,6 +213,13 @@ export default async function YearInReviewPage({
               {club.inProgress ? " so far" : ""}. Share the club&apos;s year as one image.
             </p>
             <ShareClubYear review={club} siteUrl={siteUrl} />
+            {charts && (
+              <>
+                <ClubChartGif data={charts} kind="year" label="Make the year GIF" />
+                {charts.week && <ClubChartGif data={charts} kind="week" label="Make the weekly report GIF" />}
+                <ClubChartGif data={charts} kind="clock" label="Make the training clock GIF" />
+              </>
+            )}
           </section>
         )}
       </main>
