@@ -38,16 +38,15 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
     orderBy: { startDate: "desc" },
   });
 
-  // eslint-disable-next-line react-hooks/purity -- server component: runs once per request, so reading the clock is intended.
-  const now = Date.now();
-  // Same Monday-to-Sunday week as the leaderboard.
-  const week = rangeWindow("week", 0, new Date(now));
-  const monthAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
+  // Same calendar week and month as the leaderboard.
+  const now = new Date();
+  const week = rangeWindow("week", 0, now);
+  const month = rangeWindow("month", 0, now);
 
   const sumDistance = (list: typeof activities) => list.reduce((sum, a) => sum + a.distanceMeters, 0);
 
   const weekDistance = sumDistance(activities.filter((a) => isInWindow(a.startDateLocal, week)));
-  const monthActivities = activities.filter((a) => a.startDate >= monthAgo);
+  const monthActivities = activities.filter((a) => isInWindow(a.startDateLocal, month));
   const monthDistance = sumDistance(monthActivities);
   const allTimeDistance = sumDistance(activities);
   const kudosReceived = activities.reduce((sum, a) => sum + a.kudos.length, 0);
