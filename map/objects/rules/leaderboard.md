@@ -34,7 +34,7 @@ Citations: `src/lib/leaderboard.ts:45`, `src/lib/leaderboard.ts:34`, `src/lib/da
 
 ## If you change this
 
-- **Hits:** `/dashboard` and [share-top5](../../processes/share-top5.md) together (keep their `GroupRow` construction identical), tests `dateRange.test.ts`, `shareTop5.test.ts`, `format.test.ts`.
+- **Hits:** `/dashboard` and [share-top5](../../processes/share-top5.md) together (keep their `GroupRow` construction identical), "This Week" on `/members/[id]` (`rangeWindow` with `isInWindow`), tests `dateRange.test.ts`, `shareTop5.test.ts`, `format.test.ts`.
 - **Does not hit:** trophies, year summaries, exports.
 
 ## Surfaces
@@ -42,6 +42,7 @@ Citations: `src/lib/leaderboard.ts:45`, `src/lib/leaderboard.ts:34`, `src/lib/da
 | Surface | Role |
 |---|---|
 | `/dashboard`, `/api/share/top5` | read |
+| `/members/[id]` ("This Week" only) | read |
 
 ## See
 
