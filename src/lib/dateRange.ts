@@ -61,6 +61,11 @@ export function rangeWindow(range: string, offset = 0, now: Date = new Date()): 
   }
 }
 
+/** Whether an activity's `startDateLocal` falls in a `rangeWindow`: the in-code twin of the leaderboard's query. */
+export function isInWindow(startDateLocal: Date, { since, until }: { since?: Date; until?: Date }): boolean {
+  return (!since || startDateLocal >= since) && (!until || startDateLocal < until);
+}
+
 /** Human label for the current window — "Sep 15 – Sep 21, 2026" or "September 2026" when
  *  paging, falling back to the static range label ("This Week", "2025", ...) otherwise. */
 export function periodLabel(range: string, offset: number, since?: Date, until?: Date): string {

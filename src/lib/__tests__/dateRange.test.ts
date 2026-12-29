@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clubYearNow } from "../clubTime";
-import { periodLabel, rangeWindow } from "../dateRange";
+import { isInWindow, periodLabel, rangeWindow } from "../dateRange";
 
 const d = (iso: string) => new Date(iso);
 const week = (now: string, offset = 0) => {
@@ -35,6 +35,20 @@ describe("rangeWindow", () => {
 
   it("covers a past calendar year", () => {
     expect(rangeWindow("2025")).toEqual({ since: d("2025-01-01"), until: d("2026-01-01") });
+  });
+});
+
+describe("isInWindow", () => {
+  it("includes Monday midnight through the last second of Sunday", () => {
+    const w = rangeWindow("week", 0, d("2026-07-15T12:00:00Z"));
+    expect(isInWindow(d("2026-07-12T23:59:59Z"), w)).toBe(false);
+    expect(isInWindow(d("2026-07-13T00:00:00Z"), w)).toBe(true);
+    expect(isInWindow(d("2026-07-19T23:59:59Z"), w)).toBe(true);
+    expect(isInWindow(d("2026-07-20T00:00:00Z"), w)).toBe(false);
+  });
+
+  it("includes everything when the window is open", () => {
+    expect(isInWindow(d("2020-01-01T00:00:00Z"), rangeWindow("all"))).toBe(true);
   });
 });
 
