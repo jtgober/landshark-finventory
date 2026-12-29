@@ -1,3 +1,5 @@
+import { clubToday } from "./clubTime";
+
 export const PRIMARY_RANGES = [
   { key: "week", label: "This Week" },
   { key: "month", label: "This Month" },
@@ -29,37 +31,32 @@ export function parseOffset(raw: string | undefined, range: string): number {
   return Math.max(n, min);
 }
 
-function startOfWeek(date: Date): Date {
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const day = d.getDay(); // 0 = Sunday
-  const mondayDiff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + mondayDiff);
-  return d;
-}
+const utcDay = (year: number, month: number, day: number) => new Date(Date.UTC(year, month, day));
 
-export function rangeWindow(range: string, offset = 0): { since?: Date; until?: Date } {
-  const now = new Date();
+/**
+ * The period's calendar days, as a range on `Activity.startDateLocal` (wall-clock time stored as if it were UTC).
+ * The current period is the club's, so weeks run Monday to Sunday and roll over at midnight club time.
+ */
+export function rangeWindow(range: string, offset = 0, now: Date = new Date()): { since?: Date; until?: Date } {
+  const today = clubToday(now);
+  const year = today.getUTCFullYear();
+  const month = today.getUTCMonth();
   switch (range) {
     case "week": {
-      const since = startOfWeek(now);
-      since.setDate(since.getDate() + offset * 7);
-      const until = new Date(since);
-      until.setDate(until.getDate() + 7);
-      return { since, until };
+      const daysSinceMonday = (today.getUTCDay() + 6) % 7;
+      const monday = today.getUTCDate() - daysSinceMonday + offset * 7;
+      return { since: utcDay(year, month, monday), until: utcDay(year, month, monday + 7) };
     }
-    case "month": {
-      const since = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-      const until = new Date(now.getFullYear(), now.getMonth() + offset + 1, 1);
-      return { since, until };
-    }
+    case "month":
+      return { since: utcDay(year, month + offset, 1), until: utcDay(year, month + offset + 1, 1) };
     case "year":
-      return { since: new Date(now.getFullYear(), 0, 1) };
+      return { since: utcDay(year, 0, 1) };
     case "all":
       return {};
     default: {
       // A specific past calendar year, e.g. "2025" -> Jan 1 2025 through Jan 1 2026.
-      const year = Number(range);
-      return { since: new Date(year, 0, 1), until: new Date(year + 1, 0, 1) };
+      const pastYear = Number(range);
+      return { since: utcDay(pastYear, 0, 1), until: utcDay(pastYear + 1, 0, 1) };
     }
   }
 }
@@ -69,12 +66,12 @@ export function rangeWindow(range: string, offset = 0): { since?: Date; until?: 
 export function periodLabel(range: string, offset: number, since?: Date, until?: Date): string {
   if (range === "week" && since && until) {
     const lastDay = new Date(until.getTime() - 24 * 60 * 60 * 1000);
-    const start = since.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-    const end = lastDay.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    const start = since.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+    const end = lastDay.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
     return offset === 0 ? "This Week" : `${start} – ${end}`;
   }
   if (range === "month" && since) {
-    const label = since.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const label = since.toLocaleDateString(undefined, { month: "long", year: "numeric", timeZone: "UTC" });
     return offset === 0 ? "This Month" : label;
   }
   const primary = PRIMARY_RANGES.find((r) => r.key === range);

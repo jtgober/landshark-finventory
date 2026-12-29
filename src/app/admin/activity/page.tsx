@@ -3,9 +3,9 @@ import { requireAdminPage } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import NavBar from "@/components/NavBar";
 import Avatar from "@/components/Avatar";
+import { CLUB_TIME_ZONE } from "@/lib/clubTime";
 import { canReadActivities } from "@/lib/stravaScope";
 
-const CLUB_TIME_ZONE = "America/Kentucky/Louisville";
 const LOG_LIMIT = 200;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
