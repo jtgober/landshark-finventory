@@ -170,9 +170,9 @@ describe("renderCombinedCard", () => {
   });
 });
 
-describe("renderClubYearCard", () => {
+describe("renderClubCard", () => {
   it("draws the club year card as a PNG", async () => {
-    const { renderClubYearCard } = await import("../renderShareCard");
+    const { renderClubCard } = await import("../renderShareCard");
     const { clubYearCardData, summarizeClubYear } = await import("../clubYear");
     const review = summarizeClubYear(
       [
@@ -187,7 +187,7 @@ describe("renderClubYearCard", () => {
       ],
       { year: 2026, kudosGiven: 0, raceStarts: 0, now: new Date("2027-01-02T00:00:00Z") },
     );
-    const { png, degraded } = await renderClubYearCard({
+    const { png, degraded } = await renderClubCard({
       data: { ...clubYearCardData(review), totalMiles: "1,234,567" },
       logo: null,
       font: null,

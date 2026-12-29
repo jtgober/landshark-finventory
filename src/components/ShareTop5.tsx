@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 /**
  * "Share top 5" button for the dashboard leaderboard. Opens a preview of the shareable card with the
@@ -20,6 +20,7 @@ export default function ShareTop5({
   title: string;
   buttonLabel?: string;
 }) {
+  const captionId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [open, setOpen] = useState(false);
@@ -164,11 +165,11 @@ export default function ShareTop5({
             </div>
           )}
 
-          <label htmlFor="share-caption" className="mb-1 block text-sm font-medium">
+          <label htmlFor={captionId} className="mb-1 block text-sm font-medium">
             Caption
           </label>
           <textarea
-            id="share-caption"
+            id={captionId}
             ref={textRef}
             readOnly
             value={caption}

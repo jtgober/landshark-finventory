@@ -390,33 +390,34 @@ export function CombinedCard({
   );
 }
 
-export interface ClubYearCardData {
+export interface ClubCardData {
   title: string;
   subtitle: string;
   /** "48,213" */
   totalMiles: string;
   /** "That's 1.9 times around the Earth." */
-  earthLine: string;
+  comparison: string;
   sports: { label: string; value: string }[];
   stats: { label: string; value: string; note?: string }[];
-  /** Miles per month, January first. */
-  monthlyMiles: number[];
+  /** One bar per month or day, each with a label under it ("" for none). */
+  chart: { title: string; values: number[]; labels: string[] };
 }
 
 const CHART_HEIGHT = 300;
-const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 
-/** The whole club's year on one card: a headline distance, the three disciplines, other totals and a month chart. */
-export function ClubYearCard({
+/** The whole club's week, month or year on one card: a headline distance, the three disciplines, other totals and a chart. */
+export function ClubCard({
   data,
   logo,
   siteHost,
 }: {
-  data: ClubYearCardData;
+  data: ClubCardData;
   logo: string | null;
   siteHost: string;
 }) {
-  const peak = Math.max(...data.monthlyMiles, 1);
+  const peak = Math.max(...data.chart.values, 1);
+  // A month of daily bars needs tighter gaps than a week or a year.
+  const gap = data.chart.values.length > 12 ? 5 : 10;
   return (
     <div
       style={{
@@ -478,7 +479,7 @@ export function ClubYearCard({
           </div>
           <div style={{ display: "flex", fontSize: 44, color: "#183A88", marginLeft: 20 }}>miles together</div>
         </div>
-        <div style={{ display: "flex", fontSize: 32, color: "#1E47A3", marginTop: 8 }}>{data.earthLine}</div>
+        <div style={{ display: "flex", fontSize: 32, color: "#1E47A3", marginTop: 8 }}>{data.comparison}</div>
 
         <div style={{ display: "flex", marginTop: 28 }}>
           {data.sports.map((s, i) => (
@@ -524,15 +525,15 @@ export function ClubYearCard({
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: 22 }}>
-          <div style={{ display: "flex", fontSize: 26, color: "#122C68", marginBottom: 12 }}>Miles by month</div>
+          <div style={{ display: "flex", fontSize: 26, color: "#122C68", marginBottom: 12 }}>{data.chart.title}</div>
           <div style={{ display: "flex", alignItems: "flex-end", height: CHART_HEIGHT }}>
-            {data.monthlyMiles.map((m, i) => (
+            {data.chart.values.map((m, i) => (
               <div
                 key={i}
                 style={{
                   display: "flex",
                   flex: 1,
-                  marginLeft: i === 0 ? 0 : 10,
+                  marginLeft: i === 0 ? 0 : gap,
                   height: Math.max(4, Math.round((m / peak) * CHART_HEIGHT)),
                   borderRadius: 8,
                   backgroundColor: m === peak ? "#1E47A3" : "#93ABE0",
@@ -541,14 +542,14 @@ export function ClubYearCard({
             ))}
           </div>
           <div style={{ display: "flex", marginTop: 8 }}>
-            {MONTH_INITIALS.map((l, i) => (
+            {data.chart.labels.map((l, i) => (
               <div
                 key={i}
                 style={{
                   display: "flex",
                   flex: 1,
                   justifyContent: "center",
-                  marginLeft: i === 0 ? 0 : 10,
+                  marginLeft: i === 0 ? 0 : gap,
                   fontSize: 22,
                   color: "#64748b",
                 }}

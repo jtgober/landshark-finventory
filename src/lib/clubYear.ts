@@ -1,4 +1,4 @@
-import type { ClubYearCardData } from "./shareCard";
+import type { ClubCardData } from "./shareCard";
 import { categorizeSport } from "./sport";
 
 const MILE = 1609.34;
@@ -100,7 +100,7 @@ export function summarizeClubYear(
 
 const whole = (n: number) => Math.round(n).toLocaleString("en-US");
 /** "2.4" for big multiples, "0.35" for small ones, so a first-year club still gets a real number. */
-const times = (n: number) => (n >= 10 ? whole(n) : n >= 1 ? n.toFixed(1) : n.toFixed(2));
+export const times = (n: number) => (n >= 10 ? whole(n) : n >= 1 ? n.toFixed(1) : n.toFixed(2));
 
 /** "That's 2.4 times around the Earth." */
 export function earthLine(totalMiles: number): string {
@@ -132,8 +132,8 @@ export function clubYearCaption(r: ClubYearReview, siteUrl: string): string {
 }
 
 /** What the share card shows. */
-export function clubYearCardData(r: ClubYearReview): ClubYearCardData {
-  const stats: ClubYearCardData["stats"] = [
+export function clubYearCardData(r: ClubYearReview): ClubCardData {
+  const stats: ClubCardData["stats"] = [
     { label: "Members active", value: whole(r.members) },
     { label: "Activities", value: whole(r.activities) },
     { label: "Hours moving", value: whole(r.hours) },
@@ -147,13 +147,13 @@ export function clubYearCardData(r: ClubYearReview): ClubYearCardData {
     title: `${r.year} Year in Review`,
     subtitle: r.inProgress ? `The whole club, ${r.year} so far` : "The whole club, together",
     totalMiles: whole(r.totalMiles),
-    earthLine: earthLine(r.totalMiles),
+    comparison: earthLine(r.totalMiles),
     sports: [
       { label: "RUN", value: `${whole(r.runMiles)} mi` },
       { label: "BIKE", value: `${whole(r.rideMiles)} mi` },
       { label: "SWIM", value: `${whole(r.swimMiles)} mi` },
     ],
     stats,
-    monthlyMiles: r.monthlyMiles,
+    chart: { title: "Miles by month", values: r.monthlyMiles, labels: MONTHS.map((m) => m[0]) },
   };
 }
