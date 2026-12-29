@@ -30,7 +30,7 @@ Citations: `prisma/schema.prisma:163`, `src/lib/yearSummaryDb.ts:9`, `src/lib/ye
 - **owns:** nothing
 - **owned-by:** [user](user.md)
 - **joins:** reads [activity](activity.md), [kudos](kudos.md), [race](race.md), [achievement](achievement.md)
-- **looks-like-but-is-not:** the dashboard "This Year" totals (live `groupBy` on `startDate`, never snapshotted)
+- **looks-like-but-is-not:** the dashboard "This Year" totals (live `groupBy` on `startDateLocal`, never snapshotted)
 
 ## If you change this
 

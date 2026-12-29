@@ -29,7 +29,7 @@ Product words (what members see) and code names disagree. One home for each:
 
 ## Two clocks on every activity
 
-`Activity.startDate` is the real UTC instant; `Activity.startDateLocal` is the athlete's wall clock stored as if UTC. Dashboard and share card filter on `startDate` with server-local windows; everything yearly (trophies, summaries, exports, team) uses `startDateLocal` with UTC getters. Mixing them shifts activities across day and year boundaries. See [activity](objects/data/activity.md).
+`Activity.startDate` is the real UTC instant; `Activity.startDateLocal` is the athlete's wall clock stored as if UTC. Every period (dashboard, share card, trophies, summaries, exports, team) uses `startDateLocal` with UTC getters; "today" for the dashboard and share card is the club's day (`src/lib/clubTime.ts`), so weeks roll over at midnight Louisville time. Mixing them shifts activities across day and year boundaries. See [activity](objects/data/activity.md).
 
 ## Verification
 

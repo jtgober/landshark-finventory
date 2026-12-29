@@ -21,9 +21,9 @@ The dashboard and the share card total in the database with `groupBy` and only r
 
 - `GroupRow` (userId, sportType, sums, count) to `LeaderboardEntry`, sorted by distance or by elevation then distance
 - `fullName` ("Club Member" fallback) and `shortName` ("Corey A.", for public posts)
-- `rangeWindow` uses the *server's* local time and filters on `Activity.startDate` (UTC instant), unlike yearly code
+- `rangeWindow` returns calendar days to filter on `Activity.startDateLocal`; the current week, month and year come from the club's time zone (`src/lib/clubTime.ts`), never the server's
 
-Citations: `src/lib/leaderboard.ts:45`, `src/lib/leaderboard.ts:34`, `src/lib/dateRange.ts:40`, `src/app/dashboard/page.tsx:58`, `src/app/api/share/top5/route.tsx:118`
+Citations: `src/lib/leaderboard.ts:45`, `src/lib/leaderboard.ts:34`, `src/lib/dateRange.ts:40`, `src/app/dashboard/page.tsx:60`, `src/app/api/share/top5/route.tsx:115`
 
 ## Connected to
 
@@ -34,7 +34,7 @@ Citations: `src/lib/leaderboard.ts:45`, `src/lib/leaderboard.ts:34`, `src/lib/da
 
 ## If you change this
 
-- **Hits:** `/dashboard` and [share-top5](../../processes/share-top5.md) together (keep their `GroupRow` construction identical), tests `shareTop5.test.ts`, `format.test.ts`.
+- **Hits:** `/dashboard` and [share-top5](../../processes/share-top5.md) together (keep their `GroupRow` construction identical), tests `dateRange.test.ts`, `shareTop5.test.ts`, `format.test.ts`.
 - **Does not hit:** trophies, year summaries, exports.
 
 ## Surfaces

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { clubYearNow } from "@/lib/clubTime";
 import { isValidRange, parseOffset, periodLabel, rangeWindow, supportsOffset } from "@/lib/dateRange";
 import { fetchAvatarDataUrl } from "@/lib/avatarFetch";
 import { buildLeaderboard, shortName, type GroupRow, type MemberInfo } from "@/lib/leaderboard";
@@ -98,7 +99,7 @@ async function handle(req: NextRequest) {
   }
   const sport = isShareSport(sportParam) ? sportParam : null;
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = clubYearNow();
   const requestedRange = params.get("range") ?? "week";
   const range = isValidRange(requestedRange, currentYear) ? requestedRange : "week";
   const offset = supportsOffset(range) ? parseOffset(params.get("offset") ?? undefined, range) : 0;
@@ -106,10 +107,10 @@ async function handle(req: NextRequest) {
 
   const { since, until } = rangeWindow(range, offset);
   const label = periodLabel(range, offset, since, until);
-  const startDate: { gte?: Date; lt?: Date } = {};
-  if (since) startDate.gte = since;
-  if (until) startDate.lt = until;
-  const where = Object.keys(startDate).length ? { startDate } : {};
+  const startDateLocal: { gte?: Date; lt?: Date } = {};
+  if (since) startDateLocal.gte = since;
+  if (until) startDateLocal.lt = until;
+  const where = Object.keys(startDateLocal).length ? { startDateLocal } : {};
 
   const groups = await prisma.activity.groupBy({
     by: ["userId", "sportType"],

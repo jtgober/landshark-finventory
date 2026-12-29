@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { activitySummary, formatCount, formatDistance, formatElevation, formatHours } from "@/lib/format";
 import { SPORT_TABS } from "@/lib/sport";
+import { clubYearNow } from "@/lib/clubTime";
 import { isValidRange, parseOffset, periodLabel, PRIMARY_RANGES, rangeWindow, supportsOffset } from "@/lib/dateRange";
 import { buildLeaderboard, type GroupRow } from "@/lib/leaderboard";
 import {
@@ -33,7 +34,7 @@ export default async function DashboardPage({
   if (!session?.user) redirect("/");
 
   const resolvedSearchParams = await searchParams;
-  const currentYear = new Date().getFullYear();
+  const currentYear = clubYearNow();
   const range =
     resolvedSearchParams.range && isValidRange(resolvedSearchParams.range, currentYear)
       ? resolvedSearchParams.range
@@ -51,7 +52,7 @@ export default async function DashboardPage({
   if (since) startDateFilter.gte = since;
   if (until) startDateFilter.lt = until;
 
-  const where = Object.keys(startDateFilter).length ? { startDate: startDateFilter } : {};
+  const where = Object.keys(startDateFilter).length ? { startDateLocal: startDateFilter } : {};
 
   // Totals come from the database grouped by member and sport, so the page never loads every activity
   // in the period; the feed below only loads the ten rows on screen.
@@ -82,7 +83,7 @@ export default async function DashboardPage({
       take: RECENT_PAGE_SIZE,
     }),
     // Years with any club activity, for browsing past-year totals.
-    prisma.$queryRaw<{ year: number }[]>`SELECT DISTINCT EXTRACT(YEAR FROM "startDate")::int AS year FROM "Activity"`,
+    prisma.$queryRaw<{ year: number }[]>`SELECT DISTINCT EXTRACT(YEAR FROM "startDateLocal")::int AS year FROM "Activity"`,
   ]);
   const pastYears = yearRows
     .map((r) => r.year)

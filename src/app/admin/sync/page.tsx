@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin";
+import { CLUB_TIME_ZONE } from "@/lib/clubTime";
 import { prisma } from "@/lib/prisma";
 import NavBar from "@/components/NavBar";
 import RegisterSubscriptionButton from "@/components/RegisterSubscriptionButton";
@@ -13,7 +14,6 @@ import {
   type SyncProblem,
 } from "@/lib/stravaSubscription";
 
-const CLUB_TIME_ZONE = "America/Kentucky/Louisville";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function formatWhen(date: Date): string {
