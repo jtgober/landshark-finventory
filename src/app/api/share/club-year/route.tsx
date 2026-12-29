@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { clubYearCardData } from "@/lib/clubYear";
 import { loadClubYearReview } from "@/lib/clubYearDb";
-import { renderClubYearCard } from "@/lib/renderShareCard";
+import { renderClubCard } from "@/lib/renderShareCard";
 import { loadCardFont, loadLogo } from "@/lib/shareAssets";
 
 const FIRST_YEAR = 2026;
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
 
     const origin = req.nextUrl.origin;
     const [logo, font] = await Promise.all([loadLogo(origin), loadCardFont(origin)]);
-    const { png, degraded } = await renderClubYearCard({
+    const { png, degraded } = await renderClubCard({
       data: clubYearCardData(review),
       logo,
       font,

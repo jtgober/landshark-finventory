@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { activitySummary, formatCount, formatDistance, formatElevation, formatHours } from "@/lib/format";
 import { SPORT_TABS } from "@/lib/sport";
+import { clubTotalsCaption, isTotalsRange, sumClubTotals } from "@/lib/clubTotals";
 import { clubYearNow } from "@/lib/clubTime";
 import { isValidRange, parseOffset, periodLabel, PRIMARY_RANGES, rangeWindow, supportsOffset } from "@/lib/dateRange";
 import { buildLeaderboard, type GroupRow } from "@/lib/leaderboard";
@@ -108,6 +109,9 @@ export default async function DashboardPage({
   let shareImageUrl = "";
   let shareTitle = "";
   let showAllShare = false;
+  // The team box can be shared too, for a week or month on the Total tab (a year has its own review card).
+  const canShareTotals = sport === "total" && isTotalsRange(range) && rows.length > 0;
+  let totalsCaption = "";
   if (shareSport || sport === "total") {
     const headerList = await headers();
     const host = headerList.get("x-forwarded-host") ?? headerList.get("host") ?? "";
@@ -136,6 +140,7 @@ export default async function DashboardPage({
       shareCaption = buildAllCaption({ phrase, leaders, members: usersById, siteUrl });
       shareImageUrl = `/api/share/top5?range=${range}&sport=all&offset=${offset}`;
       shareTitle = `${ALL_DISCIPLINES_TITLE} - ${label}`;
+      totalsCaption = clubTotalsCaption(sumClubTotals(rows), phrase, siteUrl);
     }
   }
 
@@ -257,6 +262,17 @@ export default async function DashboardPage({
               <p className="text-xs text-shark-700">total hours</p>
             </div>
           </div>
+          {canShareTotals && (
+            <div className="mt-4 flex">
+              <ShareTop5
+                imageUrl={`/api/share/club-totals?range=${range}&offset=${offset}`}
+                caption={totalsCaption}
+                filename={`landshark-club-${range}-${since?.toISOString().slice(0, 10)}.png`}
+                title={`Club totals - ${label}`}
+                buttonLabel="Share club totals"
+              />
+            </div>
+          )}
         </section>
 
         <section className="mb-8 sm:mb-10">

@@ -21,6 +21,9 @@ leaderboard, and give each other in-app kudos. Built with Next.js
   rate-limited background job, staggered across users, not a bulk sync.
 - The dashboard totals each period in the database (grouped by member and sport) rather than loading every activity,
   and the recent activity feed shows 10 at a time with Newer/Older paging.
+- **Share club totals:** on the dashboard's Total tab, the Team Landshark box for a week or month has a **Share club
+  totals** button. It makes a card with the club's miles, sports, hours, climbing and miles by day, plus a caption, from
+  `/api/share/club-totals?range=week|month&offset=`.
 - **Share all disciplines:** on the dashboard's Total tab, a **Share all disciplines** button makes one 1080x1350 card
   with the top 5 for Run, Bike and Swim stacked together (initials instead of photos, to fit fifteen rows) and one
   caption with all three lists. It uses the same `/api/share/top5` route with `sport=all`.
