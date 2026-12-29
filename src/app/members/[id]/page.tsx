@@ -3,8 +3,8 @@ import { getServerSession } from "next-auth";
 import { notFound, redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { activitySummary, formatDistance, formatElevation, formatMemberSince, stravaAthleteUrl } from "@/lib/format";
-import { isInWindow, rangeWindow } from "@/lib/dateRange";
+import { activitySummary, formatCount, formatDistance, formatElevation, formatMemberSince, stravaAthleteUrl } from "@/lib/format";
+import { isInWindow, parseOffset, periodLabel, rangeWindow } from "@/lib/dateRange";
 import { categorizeSport, type SportCategory } from "@/lib/sport";
 import KudosButton from "@/components/KudosButton";
 import BadgeShelf from "@/components/BadgeShelf";
@@ -23,7 +23,13 @@ const SPORT_BAR_LABELS: Record<SportCategory, string> = {
   other: "Other",
 };
 
-export default async function MemberProfilePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function MemberProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ offset?: string }>;
+}) {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect("/");
 
@@ -48,6 +54,15 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
   const weekDistance = sumDistance(activities.filter((a) => isInWindow(a.startDateLocal, week)));
   const monthActivities = activities.filter((a) => isInWindow(a.startDateLocal, month));
   const monthDistance = sumDistance(monthActivities);
+
+  // Recent Activity shows one week at a time; `offset` counts weeks back, as on the dashboard.
+  const offset = parseOffset((await searchParams).offset, "week");
+  const recentWeek = rangeWindow("week", offset, now);
+  const recentLabel = periodLabel("week", offset, recentWeek.since, recentWeek.until);
+  const recentActivities = activities.filter((a) => isInWindow(a.startDateLocal, recentWeek));
+  const hasOlderActivity = activities.some((a) => isInWindow(a.startDateLocal, { until: recentWeek.since }));
+  // The anchor keeps the list in view when paging.
+  const recentHref = (weeks: number) => `/members/${id}${weeks < 0 ? `?offset=${weeks}` : ""}#recent`;
   const allTimeDistance = sumDistance(activities);
   const kudosReceived = activities.reduce((sum, a) => sum + a.kudos.length, 0);
 
@@ -194,13 +209,55 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
           currentYearMiles={currentYearMiles}
         />
 
-        <section>
-          <h2 className="mb-3 text-lg font-semibold">Recent Activity</h2>
-          <ul className="space-y-3">
-            {activities.length === 0 && (
-              <li className="rounded-lg border bg-white p-4 text-sm text-gray-500">No activity yet.</li>
+        <section id="recent" className="scroll-mt-4">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
+            <h2 className="text-lg font-semibold">Recent Activity — {recentLabel}</h2>
+            {recentActivities.length > 0 && (
+              <span className="text-sm text-gray-500">
+                {formatCount(recentActivities.length)} {recentActivities.length === 1 ? "activity" : "activities"},{" "}
+                {formatDistance(sumDistance(recentActivities))}
+              </span>
             )}
-            {activities.slice(0, 10).map((activity) => (
+          </div>
+          {activities.length > 0 && (
+            <nav aria-label="Recent activity weeks" className="mb-3 flex items-center gap-3 text-sm">
+              {hasOlderActivity ? (
+                <Link
+                  href={recentHref(offset - 1)}
+                  className="whitespace-nowrap rounded-full border border-gray-300 px-3 py-1 text-gray-600"
+                >
+                  &larr; Prev
+                </Link>
+              ) : (
+                <span className="whitespace-nowrap rounded-full border border-gray-200 px-3 py-1 text-gray-300">
+                  &larr; Prev
+                </span>
+              )}
+              {offset < 0 ? (
+                <Link
+                  href={recentHref(offset + 1)}
+                  className="whitespace-nowrap rounded-full border border-gray-300 px-3 py-1 text-gray-600"
+                >
+                  Next &rarr;
+                </Link>
+              ) : (
+                <span className="whitespace-nowrap rounded-full border border-gray-200 px-3 py-1 text-gray-300">
+                  Next &rarr;
+                </span>
+              )}
+            </nav>
+          )}
+          <ul className="space-y-3">
+            {recentActivities.length === 0 && (
+              <li className="rounded-lg border bg-white p-4 text-sm text-gray-500">
+                {activities.length === 0
+                  ? "No activity yet."
+                  : offset === 0
+                    ? "No activity yet this week."
+                    : "No activity this week."}
+              </li>
+            )}
+            {recentActivities.map((activity) => (
               <li
                 key={activity.id}
                 className="flex items-start justify-between gap-3 rounded-lg border bg-white p-3 sm:items-center sm:p-4"
